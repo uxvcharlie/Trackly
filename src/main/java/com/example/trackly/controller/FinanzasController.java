@@ -369,7 +369,7 @@ public class FinanzasController {
         if (error instanceof SupabaseException se) {
             texto = switch (se.getCodigo()) {
                 case SupabaseException.SIN_CONFIGURAR ->
-                        "Falta configurar Supabase: definí las variables de entorno SUPABASE_URL y SUPABASE_KEY.";
+                        "Falta configurar Supabase: poné SUPABASE_URL y SUPABASE_KEY en el archivo .env del proyecto.";
                 case SupabaseException.SIN_CONEXION ->
                         "No se pudo conectar con Supabase. Revisá el internet o la SUPABASE_URL.";
                 case 401 -> "Supabase rechazó la key (código 401). Revisá SUPABASE_KEY.";

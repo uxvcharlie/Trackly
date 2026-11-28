@@ -1,5 +1,7 @@
 package com.example.trackly.servicio.web;
 
+import com.example.trackly.database.Configuracion;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -20,7 +22,7 @@ public class SupabaseCliente {
     public SupabaseCliente(String url, String key) {
         if (url == null || url.isBlank() || key == null || key.isBlank()) {
             throw new SupabaseException(SupabaseException.SIN_CONFIGURAR,
-                    "Faltan las variables de entorno SUPABASE_URL y SUPABASE_KEY.");
+                    "Faltan SUPABASE_URL y SUPABASE_KEY (en el .env o como variables de entorno).");
         }
         // si la URL viene con / al final se lo quitamos para no armar //rest
         this.url = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
@@ -28,9 +30,9 @@ public class SupabaseCliente {
         this.http = HttpClient.newBuilder().connectTimeout(TIEMPO_ESPERA).build();
     }
 
-    // igual que JPAUtil con DB_PASSWORD: las claves salen del entorno, nunca del código
+    // igual que JPAUtil con DB_PASSWORD: las claves salen del entorno o del .env, nunca del código
     public static SupabaseCliente desdeEntorno() {
-        return new SupabaseCliente(System.getenv("SUPABASE_URL"), System.getenv("SUPABASE_KEY"));
+        return new SupabaseCliente(Configuracion.get("SUPABASE_URL"), Configuracion.get("SUPABASE_KEY"));
     }
 
     // POST /rest/v1/{tabla}: inserta las filas que vienen en el JSON. Supabase responde 201

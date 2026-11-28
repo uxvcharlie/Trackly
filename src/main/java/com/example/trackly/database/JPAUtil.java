@@ -14,7 +14,7 @@ public class JPAUtil {
     public static synchronized void iniciar() {
         if (emf == null) {
             Map<String, Object> propiedades = new HashMap<>();
-            String password = System.getenv("DB_PASSWORD");
+            String password = Configuracion.get("DB_PASSWORD");   // variable de entorno o .env
             propiedades.put("jakarta.persistence.jdbc.password", password == null ? "" : password);
             emf = Persistence.createEntityManagerFactory("tracklyPU", propiedades);
         }
