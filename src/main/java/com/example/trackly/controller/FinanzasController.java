@@ -6,9 +6,15 @@ import com.example.trackly.model.Categoria;
 import com.example.trackly.model.Clase;
 import com.example.trackly.model.Movimiento;
 import com.example.trackly.model.TipoMovimiento;
+import com.example.trackly.model.Usuario;
+import com.example.trackly.servicio.web.MovimientoNube;
+import com.example.trackly.servicio.web.RespaldoNube;
+import com.example.trackly.servicio.web.SupabaseCliente;
+import com.example.trackly.servicio.web.SupabaseException;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
@@ -57,6 +63,9 @@ public class FinanzasController {
     private Label lblClaseSugerida;
     @FXML
     private TextField txtNota;
+
+    @FXML private Button btnRespaldar;
+    @FXML private Button btnVerRespaldo;
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FORMATO_MES =
@@ -264,6 +273,126 @@ public class FinanzasController {
             mostrarAviso("No se pudo borrar el movimiento.");
             e.printStackTrace();
         }
+    }
+
+    // ---------- Respaldo en la nube (servicio web de Supabase) ----------
+
+    // el mes que está filtrado, o el actual si no hay filtro
+    private YearMonth mesParaRespaldo() {
+        return cmbFiltroMes.getValue() == null ? YearMonth.now() : cmbFiltroMes.getValue();
+    }
+
+    @FXML
+    private void respaldarEnNube() {
+        Usuario usuario = Sesion.getUsuario();
+        YearMonth mes = mesParaRespaldo();
+        Task<Integer> tarea = new Task<>() {
+            @Override
+            protected Integer call() {
+                // la red y la base van aquí, fuera del hilo de la pantalla
+                return new RespaldoNube(SupabaseCliente.desdeEntorno()).respaldar(usuario, mes);
+            }
+        };
+        tarea.setOnSucceeded(e -> {
+            bloquearBotonesNube(false);
+            int subidos = tarea.getValue();
+            String texto = subidos == 0
+                    ? "No hay movimientos en " + mes.format(FORMATO_MES) + " para respaldar."
+                    : "Se respaldaron " + subidos + " movimientos de " + mes.format(FORMATO_MES) + " en Supabase.";
+            mostrarInfo("Respaldo en la nube", texto);
+        });
+        tarea.setOnFailed(e -> {
+            bloquearBotonesNube(false);
+            mostrarErrorNube(tarea.getException());
+        });
+        bloquearBotonesNube(true);
+        new Thread(tarea, "respaldo-nube").start();
+    }
+
+    @FXML
+    private void verRespaldo() {
+        Usuario usuario = Sesion.getUsuario();
+        YearMonth mes = mesParaRespaldo();
+        Task<List<MovimientoNube>> tarea = new Task<>() {
+            @Override
+            protected List<MovimientoNube> call() {
+                return new RespaldoNube(SupabaseCliente.desdeEntorno()).traer(usuario, mes);
+            }
+        };
+        tarea.setOnSucceeded(e -> {
+            bloquearBotonesNube(false);
+            mostrarRespaldo(mes, tarea.getValue());
+        });
+        tarea.setOnFailed(e -> {
+            bloquearBotonesNube(false);
+            mostrarErrorNube(tarea.getException());
+        });
+        bloquearBotonesNube(true);
+        new Thread(tarea, "ver-respaldo").start();
+    }
+
+    private void bloquearBotonesNube(boolean bloquear) {
+        btnRespaldar.setDisable(bloquear);
+        btnVerRespaldo.setDisable(bloquear);
+    }
+
+    private void mostrarRespaldo(YearMonth mes, List<MovimientoNube> filas) {
+        TableView<MovimientoNube> tabla = new TableView<>(FXCollections.observableArrayList(filas));
+        tabla.setPlaceholder(new Label("No hay nada respaldado de este mes."));
+        tabla.getColumns().add(columnaNube("Fecha", 90, m ->
+                LocalDate.parse(m.fecha()).format(FORMATO_FECHA)));
+        tabla.getColumns().add(columnaNube("Tipo", 70, m -> "GASTO".equals(m.tipo()) ? "Gasto" : "Ingreso"));
+        tabla.getColumns().add(columnaNube("Categoría", 110, MovimientoNube::categoria));
+        tabla.getColumns().add(columnaNube("Monto (C$)", 90, m -> m.monto().toPlainString()));
+        tabla.getColumns().add(columnaNube("Nota", 180, m -> m.nota() == null ? "" : m.nota()));
+        tabla.setPrefSize(560, 360);
+
+        Dialog<Void> dialogo = new Dialog<>();
+        dialogo.setTitle("Respaldo en la nube");
+        dialogo.setHeaderText("Lo que hay en Supabase de " + mes.format(FORMATO_MES) + " (" + filas.size() + ")");
+        dialogo.getDialogPane().setContent(tabla);
+        dialogo.getDialogPane().getButtonTypes().add(new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE));
+        dialogo.showAndWait();
+    }
+
+    private TableColumn<MovimientoNube, String> columnaNube(String titulo, double ancho,
+                                                           Function<MovimientoNube, String> valor) {
+        TableColumn<MovimientoNube, String> columna = new TableColumn<>(titulo);
+        columna.setPrefWidth(ancho);
+        columna.setCellValueFactory(c -> new SimpleStringProperty(valor.apply(c.getValue())));
+        return columna;
+    }
+
+    // traduce el error a algo que el usuario entienda
+    private void mostrarErrorNube(Throwable error) {
+        String texto;
+        if (error instanceof SupabaseException se) {
+            texto = switch (se.getCodigo()) {
+                case SupabaseException.SIN_CONFIGURAR ->
+                        "Falta configurar Supabase: definí las variables de entorno SUPABASE_URL y SUPABASE_KEY.";
+                case SupabaseException.SIN_CONEXION ->
+                        "No se pudo conectar con Supabase. Revisá el internet o la SUPABASE_URL.";
+                case 401 -> "Supabase rechazó la key (código 401). Revisá SUPABASE_KEY.";
+                case 404 -> "No existe la tabla en Supabase (código 404). Corré supabase/respaldo.sql.";
+                default -> "Supabase respondió con el código " + se.getCodigo() + ".";
+            };
+        } else {
+            texto = "No se pudo completar el respaldo.";
+        }
+        if (error != null) {
+            error.printStackTrace();
+        }
+        Alert alerta = new Alert(Alert.AlertType.ERROR, texto);
+        alerta.setTitle("Respaldo en la nube");
+        alerta.setHeaderText(null);
+        alerta.showAndWait();
+    }
+
+    private void mostrarInfo(String titulo, String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION, mensaje);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.showAndWait();
     }
 
     private Integer idUsuario() {
