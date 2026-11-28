@@ -17,6 +17,10 @@ create table public.respaldo_movimientos (
 
 create index idx_respaldo_correo_mes on public.respaldo_movimientos (correo, mes);
 
+-- Los proyectos nuevos de Supabase ya no le dan permisos a anon sobre tablas nuevas:
+-- sin esto la API responde 401 "permission denied for table respaldo_movimientos"
+grant select, insert, update on public.respaldo_movimientos to anon;
+
 alter table public.respaldo_movimientos enable row level security;
 
 -- Proyecto académico: la app entra con la key anon, por eso estas políticas son para el rol anon.
