@@ -32,14 +32,13 @@ Tablero personal de escritorio: finanzas, recordatorios con pagos y horario en u
 En Finanzas, **Respaldar en la nube** sube los movimientos del mes filtrado (o del mes actual) a Supabase con un POST, y **Ver respaldo** los trae con un GET. Se usa la API REST de Supabase directo con `HttpClient`, sin SDK.
 
 1. Crear un proyecto en [supabase.com](https://supabase.com) y correr `supabase/respaldo.sql` en el SQL Editor.
-2. Copiar la URL y la anon key (Project Settings → API) a las variables de entorno:
+2. Copiar `.env.example` como `.env` en la carpeta del proyecto y poner la URL y la publishable key (Project Settings → API). El `.env` no se sube al repo; se pasa por privado al grupo.
 
    ```bash
-   export SUPABASE_URL=https://tu-proyecto.supabase.co
-   export SUPABASE_KEY=tu_anon_key
+   cp .env.example .env
    ```
 
-   En IntelliJ van en la misma configuración que `DB_PASSWORD`. Sin estas variables la app funciona igual; solo los botones de la nube avisan que falta configurarlo.
+   La app lee primero las variables de entorno y, si no están, el `.env`. Sin Supabase configurado la app funciona igual; solo los botones de la nube avisan que falta.
 
 Los mismos dos pedidos con curl:
 
