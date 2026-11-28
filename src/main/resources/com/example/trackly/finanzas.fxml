@@ -17,6 +17,10 @@
             <Label text="Categoría:" />
             <ComboBox fx:id="cmbFiltroCategoria" onAction="#filtrar" prefWidth="150.0" promptText="Todas" />
             <Button fx:id="btnQuitarFiltros" onAction="#quitarFiltros" text="Quitar filtros" />
+            <Region HBox.hgrow="ALWAYS" />
+            <!-- servicio web: POST sube el mes a Supabase, GET trae lo que hay respaldado -->
+            <Button fx:id="btnRespaldar" onAction="#respaldarEnNube" text="Respaldar en la nube" />
+            <Button fx:id="btnVerRespaldo" onAction="#verRespaldo" text="Ver respaldo" />
         </HBox>
     </top>
 
