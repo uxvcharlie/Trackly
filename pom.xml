@@ -10,6 +10,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
     <javafx.version>21.0.6</javafx.version>
+    <jasperreports.version>7.0.8</jasperreports.version>
   </properties>
 
   <dependencies>
@@ -19,6 +20,11 @@
     <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>42.7.13</version></dependency>
     <dependency><groupId>org.mindrot</groupId><artifactId>jbcrypt</artifactId><version>0.4</version></dependency>
     <dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.15.0</version></dependency>
+    <!-- Reporte PDF: la misma versión que Jaspersoft Studio 7.0.8 -->
+    <dependency><groupId>net.sf.jasperreports</groupId><artifactId>jasperreports</artifactId><version>${jasperreports.version}</version></dependency>
+    <dependency><groupId>net.sf.jasperreports</groupId><artifactId>jasperreports-pdf</artifactId><version>${jasperreports.version}</version></dependency>
+    <dependency><groupId>net.sf.jasperreports</groupId><artifactId>jasperreports-charts</artifactId><version>${jasperreports.version}</version></dependency>
+    <dependency><groupId>net.sf.jasperreports</groupId><artifactId>jasperreports-jdt</artifactId><version>${jasperreports.version}</version></dependency>
   </dependencies>
 
   <build>

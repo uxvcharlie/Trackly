@@ -4,6 +4,8 @@ module com.example.trackly {
     requires jakarta.persistence;
     requires org.hibernate.orm.core;
     requires jbcrypt;
+    requires java.sql;                      // Connection que Hibernate le presta al reporte
+    requires net.sf.jasperreports.core;     // reporte mensual en PDF
     requires java.net.http;                 // HttpClient para la API REST de Supabase
     requires com.google.gson;               // pasar los movimientos a JSON y de vuelta
 
