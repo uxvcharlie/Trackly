@@ -10,7 +10,10 @@ import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.view.JasperViewer;
 import org.hibernate.Session;
+
+import javax.swing.SwingUtilities;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,7 +40,8 @@ public class ReporteMensual {
     private static JasperReport recordatorios;
     private static JasperReport horario;
 
-    public static void exportarPdf(Usuario usuario, Path destino) throws JRException {
+    /** Llena el reporte del mes del usuario. Lo usa el visor y también exportarPdf. */
+    public static JasperPrint generar(Usuario usuario) throws JRException {
         LocalDate hoy = LocalDate.now();
         YearMonth mes = YearMonth.from(hoy);
         ResumenMes r = ResumenMes.calcular(usuario.getId(), usuario.getPresupuestoMes(), hoy);
@@ -59,8 +63,25 @@ public class ReporteMensual {
         parametros.put("SUB_HORARIO", horario);
         parametros.put(JRParameter.REPORT_LOCALE, Locale.of("es", "NI"));
 
-        JasperPrint impreso = llenar(parametros);
-        JasperExportManager.exportReportToPdfFile(impreso, destino.toString());
+        return llenar(parametros);
+    }
+
+    /** Guarda el reporte del mes directo en un PDF (sin abrir el visor). */
+    public static void exportarPdf(Usuario usuario, Path destino) throws JRException {
+        JasperExportManager.exportReportToPdfFile(generar(usuario), destino.toString());
+    }
+
+    /**
+     * Abre el reporte en el visor de JasperReports (JasperViewer): una ventana propia con
+     * el reporte ya listo, desde donde se puede guardar en PDF o imprimir.
+     * JasperViewer es Swing, por eso se abre en el hilo de Swing y no en el de JavaFX.
+     */
+    public static void mostrar(JasperPrint impreso) {
+        SwingUtilities.invokeLater(() -> {
+            JasperViewer visor = new JasperViewer(impreso, false);   // false: cerrar el visor no cierra Trackly
+            visor.setTitle("Trackly - Reporte del mes");
+            visor.setVisible(true);
+        });
     }
 
     /** Llena el reporte con la misma conexión JDBC que usa Hibernate (no se abre otra a mano). */
