@@ -47,4 +47,26 @@ public class UsuarioDAO {
             em.close();
         }
     }
+
+    /** Cambia el presupuesto del mes del usuario. Devuelve cuántas filas cambió (1 si salió bien). */
+    public static int actualizarPresupuesto(Integer idUsuario, BigDecimal presupuesto) {
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            int filas = em.createQuery("UPDATE Usuario u SET u.presupuestoMes = :presupuesto WHERE u.id = :id")
+                    .setParameter("presupuesto", presupuesto)
+                    .setParameter("id", idUsuario)
+                    .executeUpdate();
+            tx.commit();
+            return filas;
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 }
