@@ -10,11 +10,11 @@ import java.util.Set;
 
 /**
  * Las cuentas del Inicio.
- * disponible = presupuesto - gastado - pendientes
+ * disponible = presupuesto + ingresos - gastado - pendientes
  * proyección = gastado + pendientes + (días de clase que faltan × costo por día de clase)
  * costoPorDia, proyeccion y alFinalDelMes quedan en null mientras no haya gastos ligados a clases.
  */
-public record ResumenMes(BigDecimal presupuesto, BigDecimal gastado, BigDecimal pendientes,
+public record ResumenMes(BigDecimal presupuesto, BigDecimal ingresos, BigDecimal gastado, BigDecimal pendientes,
                          BigDecimal disponible, BigDecimal costoPorDia, long diasQueFaltan,
                          BigDecimal proyeccion, BigDecimal alFinalDelMes) {
 
@@ -22,12 +22,22 @@ public record ResumenMes(BigDecimal presupuesto, BigDecimal gastado, BigDecimal 
         return costoPorDia != null;
     }
 
+    /** Lo que queda del presupuesto en ese mes, con la misma cuenta que muestra Inicio. */
+    public static BigDecimal disponibleDelMes(int idUsuario, BigDecimal presupuesto, YearMonth mes) {
+        BigDecimal gastado = InicioDAO.gastadoDelMes(idUsuario, mes);
+        BigDecimal ingresos = InicioDAO.ingresosDelMes(idUsuario, mes);
+        BigDecimal pendientes = InicioDAO.pendientesHasta(idUsuario, mes.atEndOfMonth().atTime(23, 59, 59));
+        return presupuesto.add(ingresos).subtract(gastado).subtract(pendientes);
+    }
+
     public static ResumenMes calcular(int idUsuario, BigDecimal presupuesto, LocalDate hoy) {
         YearMonth mes = YearMonth.from(hoy);
 
         BigDecimal gastado = InicioDAO.gastadoDelMes(idUsuario, mes);
+        BigDecimal ingresos = InicioDAO.ingresosDelMes(idUsuario, mes);
         BigDecimal pendientes = InicioDAO.pendientesHasta(idUsuario, mes.atEndOfMonth().atTime(23, 59, 59));
-        BigDecimal disponible = presupuesto.subtract(gastado).subtract(pendientes);
+        // Los ingresos del mes se suman a lo que hay para gastar
+        BigDecimal disponible = presupuesto.add(ingresos).subtract(gastado).subtract(pendientes);
 
         Object[] enClases = InicioDAO.gastosEnClases(idUsuario, mes);
         BigDecimal totalEnClases = (BigDecimal) enClases[0];
@@ -36,13 +46,13 @@ public record ResumenMes(BigDecimal presupuesto, BigDecimal gastado, BigDecimal 
         long diasQueFaltan = diasDeClaseQueFaltan(InicioDAO.diasConClase(idUsuario), hoy);
 
         if (diasConGasto == 0) {
-            return new ResumenMes(presupuesto, gastado, pendientes, disponible, null, diasQueFaltan, null, null);
+            return new ResumenMes(presupuesto, ingresos, gastado, pendientes, disponible, null, diasQueFaltan, null, null);
         }
 
         BigDecimal costoPorDia = totalEnClases.divide(BigDecimal.valueOf(diasConGasto), 2, RoundingMode.HALF_UP);
         BigDecimal proyeccion = gastado.add(pendientes).add(costoPorDia.multiply(BigDecimal.valueOf(diasQueFaltan)));
-        BigDecimal alFinal = presupuesto.subtract(proyeccion);
-        return new ResumenMes(presupuesto, gastado, pendientes, disponible, costoPorDia, diasQueFaltan, proyeccion, alFinal);
+        BigDecimal alFinal = presupuesto.add(ingresos).subtract(proyeccion);
+        return new ResumenMes(presupuesto, ingresos, gastado, pendientes, disponible, costoPorDia, diasQueFaltan, proyeccion, alFinal);
     }
 
     /** Cuenta desde mañana hasta el último día del mes los días que tienen clase. */

@@ -7,6 +7,7 @@ import com.example.trackly.model.Clase;
 import com.example.trackly.model.Movimiento;
 import com.example.trackly.model.TipoMovimiento;
 import com.example.trackly.model.Usuario;
+import com.example.trackly.servicio.ResumenMes;
 import com.example.trackly.servicio.web.MovimientoNube;
 import com.example.trackly.servicio.web.RespaldoNube;
 import com.example.trackly.servicio.web.SupabaseCliente;
@@ -26,7 +27,9 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Function;
 
 public class FinanzasController {
@@ -106,6 +109,16 @@ public class FinanzasController {
                 cargarEnFormulario(nuevo);
             }
         });
+    }
+
+    /** Se llama al abrir la pestaña: trae las clases nuevas del Horario y los gastos que creó Pagar. */
+    public void recargar() {
+        Clase claseElegida = cmbClase.getValue();
+        cmbClase.setItems(FXCollections.observableArrayList(MovimientoDAO.listarClases(idUsuario())));
+        if (claseElegida != null) {
+            cmbClase.setValue(buscarPorId(cmbClase.getItems(), Clase::getId, claseElegida.getId()));
+        }
+        cargarMovimientos();
     }
 
     private void cargarCombos() {
@@ -234,6 +247,12 @@ public class FinanzasController {
             return;
         }
 
+        String sinSaldo = revisarSaldo(seleccionado, tipo, monto, fecha);
+        if (sinSaldo != null) {
+            mostrarAviso(sinSaldo);
+            return;
+        }
+
         Clase clase = tipo == TipoMovimiento.GASTO ? cmbClase.getValue() : null;
         String notaFinal = nota.isEmpty() ? null : nota;
 
@@ -257,6 +276,12 @@ public class FinanzasController {
     private void borrar() {
         if (seleccionado == null) {
             mostrarAviso("Seleccioná un movimiento de la tabla.");
+            return;
+        }
+        // borrar un ingreso también puede dejar el mes en negativo
+        String sinSaldo = revisarSaldo(seleccionado, null, null, null);
+        if (sinSaldo != null) {
+            mostrarAviso(sinSaldo);
             return;
         }
         Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION,
@@ -418,6 +443,50 @@ public class FinanzasController {
             }
         }
         return null;
+    }
+
+    /**
+     * Revisa que el cambio no deje ningún mes con el disponible en negativo.
+     * viejo = el movimiento que se edita o se borra (null si es nuevo).
+     * tipoNuevo = null cuando se borra. Devuelve el aviso, o null si alcanza.
+     */
+    private String revisarSaldo(Movimiento viejo, TipoMovimiento tipoNuevo, BigDecimal montoNuevo,
+                                LocalDate fechaNueva) {
+        // cuánto cambia el disponible de cada mes: un gasto resta, un ingreso suma
+        Map<YearMonth, BigDecimal> cambios = new LinkedHashMap<>();
+        if (tipoNuevo != null) {
+            cambios.merge(YearMonth.from(fechaNueva), efecto(tipoNuevo, montoNuevo), BigDecimal::add);
+        }
+        if (viejo != null) {
+            cambios.merge(YearMonth.from(viejo.getFecha()),
+                    efecto(viejo.getTipo(), viejo.getMonto()).negate(), BigDecimal::add);
+        }
+        for (Map.Entry<YearMonth, BigDecimal> cambio : cambios.entrySet()) {
+            if (cambio.getValue().signum() >= 0) {
+                continue;   // ese mes queda igual o con más plata
+            }
+            BigDecimal disponible = ResumenMes.disponibleDelMes(idUsuario(),
+                    Sesion.getUsuario().getPresupuestoMes(), cambio.getKey());
+            BigDecimal despues = disponible.add(cambio.getValue());
+            if (despues.signum() < 0) {
+                return "No te alcanza: en " + nombreMes(cambio.getKey()) + " te quedan C$ "
+                        + dinero(disponible.max(BigDecimal.ZERO)) + " y con este cambio quedarías en C$ "
+                        + dinero(despues) + ". Bajá el monto o subí el presupuesto.";
+            }
+        }
+        return null;
+    }
+
+    private static BigDecimal efecto(TipoMovimiento tipo, BigDecimal monto) {
+        return tipo == TipoMovimiento.INGRESO ? monto : monto.negate();
+    }
+
+    private static String dinero(BigDecimal monto) {
+        return monto.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private static String nombreMes(YearMonth mes) {
+        return mes.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es")));
     }
 
     private void mostrarAviso(String mensaje) {

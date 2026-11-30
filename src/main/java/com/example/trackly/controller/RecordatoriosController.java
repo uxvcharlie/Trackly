@@ -5,6 +5,7 @@ import com.example.trackly.dao.RecordatorioDAO;
 import com.example.trackly.database.Sesion;
 import com.example.trackly.model.Categoria;
 import com.example.trackly.model.Recordatorio;
+import com.example.trackly.servicio.ResumenMes;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -15,8 +16,10 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 
 public class RecordatoriosController {
 
@@ -115,6 +118,11 @@ public class RecordatoriosController {
     }
 
 
+    /** Se llama al abrir la pestaña. */
+    public void recargar() {
+        cargarRecordatorios();
+    }
+
     private void cargarRecordatorios() {
         tblRecordatorios.setItems(FXCollections.observableArrayList(
                 RecordatorioDAO.listar(idUsuario(), chkMostrarHechos.isSelected())));
@@ -207,6 +215,13 @@ public class RecordatoriosController {
         }
 
         LocalDateTime fechaHora = LocalDateTime.of(fecha, hora);
+        if (monto != null) {
+            String sinSaldo = revisarSaldo(monto, fechaHora);
+            if (sinSaldo != null) {
+                mostrarAviso(sinSaldo);
+                return;
+            }
+        }
         try {
             if (seleccionado == null) {
                 RecordatorioDAO.guardar(new Recordatorio(Sesion.getUsuario(), titulo, fechaHora,
@@ -264,6 +279,15 @@ public class RecordatoriosController {
             mostrarAviso("Seleccioná un pago pendiente.");
             return;
         }
+        // Un pago de un mes que todavía no llega no está en los pendientes de este mes:
+        // al pagarlo antes, el gasto cae hoy y le resta a este mes
+        if (YearMonth.from(seleccionado.getFechaHora()).isAfter(YearMonth.now())) {
+            String sinSaldo = avisoSinSaldo(YearMonth.now(), seleccionado.getMonto().negate());
+            if (sinSaldo != null) {
+                mostrarAviso(sinSaldo);
+                return;
+            }
+        }
         String mensaje = "Se va a registrar un gasto de C$ " + seleccionado.getMonto().toPlainString()
                 + " en Finanzas.";
         if (seleccionado.isMensual()) {
@@ -285,6 +309,40 @@ public class RecordatoriosController {
         }
     }
 
+
+    /**
+     * Un pago pendiente le resta al disponible desde su mes (igual que en Inicio).
+     * Si se está editando un pago de ese mes o de antes, su monto viejo se devuelve primero.
+     */
+    private String revisarSaldo(BigDecimal monto, LocalDateTime fechaHora) {
+        YearMonth mes = YearMonth.from(fechaHora);
+        BigDecimal cambio = monto.negate();
+        if (seleccionado != null && seleccionado.esPago() && !seleccionado.isHecho()
+                && !YearMonth.from(seleccionado.getFechaHora()).isAfter(mes)) {
+            cambio = cambio.add(seleccionado.getMonto());
+        }
+        return avisoSinSaldo(mes, cambio);
+    }
+
+    /** Devuelve el aviso si el cambio deja el mes en negativo, o null si alcanza. */
+    private String avisoSinSaldo(YearMonth mes, BigDecimal cambio) {
+        if (cambio.signum() >= 0) {
+            return null;
+        }
+        BigDecimal disponible = ResumenMes.disponibleDelMes(idUsuario(),
+                Sesion.getUsuario().getPresupuestoMes(), mes);
+        BigDecimal despues = disponible.add(cambio);
+        if (despues.signum() >= 0) {
+            return null;
+        }
+        String nombreMes = mes.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es")));
+        return "No te alcanza: en " + nombreMes + " te quedan C$ " + dinero(disponible.max(BigDecimal.ZERO))
+                + " y con este pago quedarías en C$ " + dinero(despues) + ". Bajá el monto o subí el presupuesto.";
+    }
+
+    private static String dinero(BigDecimal monto) {
+        return monto.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
 
     private Integer idUsuario() {
         return Sesion.getUsuario().getId();

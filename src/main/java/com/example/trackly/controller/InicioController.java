@@ -108,12 +108,13 @@ public class InicioController {
             lblProyeccionDetalle.setText("Todavía no hay gastos ligados a una clase. Cuando haya, aquí se ve si alcanza hasta fin de mes.");
         }
 
-        // Barra: cuánto del presupuesto ya está comprometido (gastado + pendientes)
-        if (presupuesto.signum() > 0) {
+        // Barra: cuánto de lo que hay (presupuesto + ingresos) ya está comprometido (gastado + pendientes)
+        BigDecimal totalDelMes = presupuesto.add(r.ingresos());
+        if (totalDelMes.signum() > 0) {
             BigDecimal comprometido = r.gastado().add(r.pendientes());
-            double fraccion = comprometido.divide(presupuesto, 4, RoundingMode.HALF_UP).doubleValue();
+            double fraccion = comprometido.divide(totalDelMes, 4, RoundingMode.HALF_UP).doubleValue();
             barraPresupuesto.setProgress(Math.min(fraccion, 1.0));
-            lblBarra.setText(Math.round(fraccion * 100) + " % del presupuesto comprometido");
+            lblBarra.setText(Math.round(fraccion * 100) + " % del presupuesto e ingresos comprometido");
         } else {
             barraPresupuesto.setProgress(0);
             lblBarra.setText("Sin presupuesto definido");

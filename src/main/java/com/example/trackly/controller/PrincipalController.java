@@ -5,6 +5,7 @@ import com.example.trackly.dao.UsuarioDAO;
 import com.example.trackly.database.Sesion;
 import com.example.trackly.model.Usuario;
 import com.example.trackly.servicio.ReporteMensual;
+import com.example.trackly.servicio.ResumenMes;
 import net.sf.jasperreports.engine.JasperPrint;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -19,6 +20,7 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.YearMonth;
 
 public class PrincipalController {
 
@@ -27,15 +29,28 @@ public class PrincipalController {
     @FXML private Button btnPresupuesto;
     @FXML private TabPane tabs;
     @FXML private Tab tabInicio;
+    @FXML private Tab tabFinanzas;
+    @FXML private Tab tabRecordatorios;
+    @FXML private Tab tabHorario;
     @FXML private InicioController inicioController;   // fx:id="inicio" + "Controller"
+    @FXML private FinanzasController finanzasController;
+    @FXML private RecordatoriosController recordatoriosController;
+    @FXML private HorarioController horarioController;
 
     @FXML
     private void initialize() {
         lblUsuario.setText(Sesion.getUsuario().getNombre());
-        // Al volver a la pestaña Inicio se recalcula con lo que se guardó en las otras
-        tabInicio.setOnSelectionChanged(e -> {
-            if (tabInicio.isSelected()) {
+        // Cada pestaña vuelve a leer la base al abrirse, así se ve lo que se guardó en las otras
+        // (un pago hecho en Recordatorios sale en Finanzas, una clase nueva sale en el combo, etc.)
+        tabs.getSelectionModel().selectedItemProperty().addListener((obs, vieja, nueva) -> {
+            if (nueva == tabInicio) {
                 inicioController.recargar();
+            } else if (nueva == tabFinanzas) {
+                finanzasController.recargar();
+            } else if (nueva == tabRecordatorios) {
+                recordatoriosController.recargar();
+            } else if (nueva == tabHorario) {
+                horarioController.recargar();
             }
         });
     }
@@ -92,15 +107,29 @@ public class PrincipalController {
             return;
         }
 
-        Task<Integer> tarea = new Task<>() {
+        boolean baja = nuevo.compareTo(usuario.getPresupuestoMes()) < 0;
+        // Devuelve cuánto quedaría disponible este mes con el presupuesto nuevo.
+        // Si baja y el mes quedaría en negativo, no se guarda.
+        Task<BigDecimal> tarea = new Task<>() {
             @Override
-            protected Integer call() {
-                return UsuarioDAO.actualizarPresupuesto(usuario.getId(), nuevo);
+            protected BigDecimal call() {
+                BigDecimal quedaria = ResumenMes.disponibleDelMes(usuario.getId(), nuevo, YearMonth.now());
+                if (!baja || quedaria.signum() >= 0) {
+                    UsuarioDAO.actualizarPresupuesto(usuario.getId(), nuevo);
+                }
+                return quedaria;
             }
         };
         btnPresupuesto.setDisable(true);
         tarea.setOnSucceeded(e -> {
             btnPresupuesto.setDisable(false);
+            BigDecimal quedaria = tarea.getValue();
+            if (baja && quedaria.signum() < 0) {
+                aviso(Alert.AlertType.WARNING, "No se cambió: con C$ " + nuevo.toPlainString()
+                        + " este mes quedarías en C$ " + quedaria.setScale(2, RoundingMode.HALF_UP).toPlainString()
+                        + ", porque ya está gastado o comprometido más que eso.");
+                return;
+            }
             usuario.setPresupuestoMes(nuevo);   // Sesion guarda el mismo objeto, así el Inicio usa el valor nuevo
             inicioController.recargar();
             aviso(Alert.AlertType.INFORMATION, "Presupuesto actualizado a C$ " + nuevo.toPlainString() + ".");

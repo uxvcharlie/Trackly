@@ -20,13 +20,21 @@ import java.util.Set;
 public class InicioDAO {
 
     public static BigDecimal gastadoDelMes(int idUsuario, YearMonth mes) {
+        return sumaDelMes(idUsuario, mes, TipoMovimiento.GASTO);
+    }
+
+    public static BigDecimal ingresosDelMes(int idUsuario, YearMonth mes) {
+        return sumaDelMes(idUsuario, mes, TipoMovimiento.INGRESO);
+    }
+
+    private static BigDecimal sumaDelMes(int idUsuario, YearMonth mes, TipoMovimiento tipo) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             BigDecimal suma = em.createQuery(
                             "SELECT SUM(m.monto) FROM Movimiento m WHERE m.usuario.id = :u AND m.tipo = :t "
                                     + "AND m.fecha BETWEEN :desde AND :hasta", BigDecimal.class)
                     .setParameter("u", idUsuario)
-                    .setParameter("t", TipoMovimiento.GASTO)
+                    .setParameter("t", tipo)
                     .setParameter("desde", mes.atDay(1))
                     .setParameter("hasta", mes.atEndOfMonth())
                     .getSingleResult();

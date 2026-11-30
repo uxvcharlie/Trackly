@@ -21,9 +21,9 @@
         <!-- Cada módulo reemplaza el contenido de su pestaña con su propio FXML -->
         <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE">
             <Tab fx:id="tabInicio" text="Inicio"><fx:include fx:id="inicio" source="inicio.fxml"/></Tab>
-            <Tab text="Finanzas"><fx:include source="finanzas.fxml"/></Tab>
-            <Tab text="Recordatorios"><fx:include source="recordatorios.fxml"/></Tab>
-            <Tab text="Horario"><fx:include source="horario.fxml"/></Tab>
+            <Tab fx:id="tabFinanzas" text="Finanzas"><fx:include fx:id="finanzas" source="finanzas.fxml"/></Tab>
+            <Tab fx:id="tabRecordatorios" text="Recordatorios"><fx:include fx:id="recordatorios" source="recordatorios.fxml"/></Tab>
+            <Tab fx:id="tabHorario" text="Horario"><fx:include fx:id="horario" source="horario.fxml"/></Tab>
         </TabPane>
     </center>
 </BorderPane>

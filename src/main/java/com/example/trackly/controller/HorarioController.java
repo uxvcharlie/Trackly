@@ -105,6 +105,11 @@ public class HorarioController {
         cmbMes.setValue(actual);
     }
 
+    /** Se llama al abrir la pestaña: el "Gastado" de cada clase cambia cuando se guarda un gasto en Finanzas. */
+    public void recargar() {
+        cargarClases();
+    }
+
     private void cargarClases() {
         YearMonth mes = cmbMes.getValue() == null ? YearMonth.now() : cmbMes.getValue();
         List<ClaseConGasto> clases = ClaseDAO.listarConGasto(idUsuario(), mes);
