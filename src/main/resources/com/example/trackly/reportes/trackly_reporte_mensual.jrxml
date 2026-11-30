@@ -177,7 +177,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 		</element>
 		<element kind="frame" uuid="3ea6cb22-4810-46d0-a8a6-b60338923ae1" x="0" y="116" width="273" height="62" mode="Opaque" backcolor="#8A3D3D">
 			<element kind="staticText" uuid="6b848b52-4426-4369-871a-eb909e3789af" x="10" y="7" width="255" height="12" forecolor="#F3E3DC" fontSize="8.0">
-				<text><![CDATA[Disponible  (presupuesto - gastado - pendientes)]]></text>
+				<text><![CDATA[Disponible  (presupuesto + ingresos - gastado - pendientes)]]></text>
 			</element>
 			<element kind="textField" uuid="a9e410b6-5705-46cb-b9f5-c2652c9877fb" x="10" y="22" width="255" height="24" forecolor="#FFFFFF" fontSize="17.0" bold="true">
 				<expression><![CDATA[$P{DISPONIBLE} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{DISPONIBLE})]]></expression>
