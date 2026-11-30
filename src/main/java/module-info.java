@@ -6,6 +6,7 @@ module com.example.trackly {
     requires jbcrypt;
     requires java.sql;                      // Connection que Hibernate le presta al reporte
     requires net.sf.jasperreports.core;     // reporte mensual en PDF
+    requires java.desktop;                  // el visor de Jasper (JasperViewer) es una ventana Swing
     requires java.net.http;                 // HttpClient para la API REST de Supabase
     requires com.google.gson;               // pasar los movimientos a JSON y de vuelta
 
