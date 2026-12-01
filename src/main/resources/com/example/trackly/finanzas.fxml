@@ -31,7 +31,13 @@
             </HBox>
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                 <!-- totales de TODO lo filtrado (no solo de la página que se ve) -->
-                <Label fx:id="lblTotales" styleClass="totales" />
+                <HBox fx:id="cajaTotales" alignment="CENTER_LEFT" spacing="26.0">
+                    <VBox><Label styleClass="dato-titulo" text="Movimientos" /><Label fx:id="lblCantidad" styleClass="cifra" /></VBox>
+                    <VBox><Label styleClass="dato-titulo" text="Ingresos" /><Label fx:id="lblIngresos" styleClass="cifra" /></VBox>
+                    <VBox><Label styleClass="dato-titulo" text="Gastos" /><Label fx:id="lblGastos" styleClass="cifra" /></VBox>
+                    <VBox><Label styleClass="dato-titulo" text="Balance" /><Label fx:id="lblBalance" styleClass="cifra" /></VBox>
+                </HBox>
+                <Label fx:id="lblTotales" styleClass="mensaje" wrapText="true" />
                 <Region HBox.hgrow="ALWAYS" />
                 <!-- servicio web: POST sube a Supabase el rango que se elija; Consultar respaldo abre respaldo.fxml (GET) -->
                 <Button fx:id="btnRespaldar" onAction="#respaldarEnNube" text="Respaldar en la nube">

@@ -36,6 +36,7 @@ public class RespaldoController {
     @FXML private TableColumn<MovimientoNube, BigDecimal> colMonto;
     @FXML private Label lblResumen;
     @FXML private Label lblPagina;
+    @FXML private Label lblDetalle;
     @FXML private Button btnAnterior;
     @FXML private Button btnSiguiente;
 
@@ -125,6 +126,7 @@ public class RespaldoController {
         };
         bloquear(true);
         lblResumen.setText("Consultando Supabase...");
+        lblDetalle.setText("");
         tarea.setOnSucceeded(e -> mostrar(tarea.getValue(), desde, hasta, offset));
         tarea.setOnFailed(e -> {
             bloquear(false);
@@ -158,14 +160,12 @@ public class RespaldoController {
         }
         long total = respuesta.total() < 0 ? filas.size() : respuesta.total();
         int paginas = (int) Math.max(1, (total + POR_PAGINA - 1) / POR_PAGINA);
-        String texto = total + " movimientos en Supabase del " + desde.format(FORMATO_FECHA)
-                + " al " + hasta.format(FORMATO_FECHA);
-        if (!filas.isEmpty()) {
-            texto += "   ·   se ven del " + (offset + 1) + " al " + (offset + filas.size())
-                    + "   ·   en esta página: gastos C$ " + gastos.setScale(2, RoundingMode.HALF_UP).toPlainString()
-                    + ", ingresos C$ " + ingresos.setScale(2, RoundingMode.HALF_UP).toPlainString();
-        }
-        lblResumen.setText(texto);
+        java.text.DecimalFormat miles = new java.text.DecimalFormat("#,##0.00");
+        lblResumen.setText(String.format("%,d", total) + (total == 1 ? " movimiento" : " movimientos")
+                + " en Supabase entre el " + desde.format(FORMATO_FECHA) + " y el " + hasta.format(FORMATO_FECHA) + ".");
+        lblDetalle.setText(filas.isEmpty() ? ""
+                : "Filas " + (offset + 1) + " a " + (offset + filas.size()) + ". En esta página hay C$ "
+                + miles.format(gastos) + " en gastos y C$ " + miles.format(ingresos) + " en ingresos.");
         lblPagina.setText("Página " + (pagina + 1) + " de " + paginas);
         btnConsultar.setDisable(false);
         btnAnterior.setDisable(pagina == 0);

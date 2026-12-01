@@ -34,8 +34,8 @@ public class HorarioController {
     @FXML private TableColumn<ClaseConGasto, String> colGastado;
 
     @FXML private ComboBox<DayOfWeek> cmbDia;
-    @FXML private TextField txtHoraInicio;
-    @FXML private TextField txtHoraFin;
+    @FXML private HoraController horaInicioController;   // fx:id="horaInicio" + "Controller"
+    @FXML private HoraController horaFinController;
     @FXML private TextField txtMateria;
     @FXML private TextField txtAula;
     @FXML private Button btnBorrar;
@@ -132,8 +132,8 @@ public class HorarioController {
     private void cargarEnFormulario(ClaseConGasto c) {
         seleccionada = c;
         cmbDia.setValue(DayOfWeek.of(c.dia()));
-        txtHoraInicio.setText(c.horaInicio().format(FORMATO_HORA));
-        txtHoraFin.setText(c.horaFin().format(FORMATO_HORA));
+        horaInicioController.setHora(c.horaInicio());
+        horaFinController.setHora(c.horaFin());
         txtMateria.setText(c.materia());
         txtAula.setText(c.aula() == null ? "" : c.aula());
     }
@@ -148,8 +148,8 @@ public class HorarioController {
         seleccionada = null;
         tblClases.getSelectionModel().clearSelection();
         cmbDia.setValue(null);
-        txtHoraInicio.clear();
-        txtHoraFin.clear();
+        horaInicioController.limpiar();
+        horaFinController.limpiar();
         txtMateria.clear();
         txtAula.clear();
     }
@@ -157,8 +157,8 @@ public class HorarioController {
     @FXML
     private void guardar() {
         DayOfWeek dia = cmbDia.getValue();
-        LocalTime inicio = leerHora(txtHoraInicio);
-        LocalTime fin = leerHora(txtHoraFin);
+        LocalTime inicio = horaInicioController.getHora();   // cada campo valida y marca lo suyo
+        LocalTime fin = horaFinController.getHora();
         String materia = txtMateria.getText().trim();
         String aula = txtAula.getText().trim();
 
@@ -167,11 +167,10 @@ public class HorarioController {
             return;
         }
         if (inicio == null || fin == null) {
-            mostrarAviso("Escribí las horas como 08:00 o 13:30.");
-            return;
+            return;   // los campos de hora ya muestran qué está mal
         }
         if (!fin.isAfter(inicio)) {
-            mostrarAviso("La hora de fin tiene que ser después de la de inicio.");
+            horaFinController.avisar("Tiene que ser después de la hora de inicio.");
             return;
         }
         if (materia.length() > 80) {
@@ -232,18 +231,6 @@ public class HorarioController {
 
     private Integer idUsuario() {
         return Sesion.getUsuario().getId();
-    }
-
-    private LocalTime leerHora(TextField campo) {
-        String texto = campo.getText().trim();
-        if (texto.length() == 4 && texto.charAt(1) == ':') {
-            texto = "0" + texto;   // acepta 8:00 además de 08:00
-        }
-        try {
-            return LocalTime.parse(texto, FORMATO_HORA);
-        } catch (DateTimeParseException e) {
-            return null;
-        }
     }
 
     private static String nombreDia(DayOfWeek dia) {

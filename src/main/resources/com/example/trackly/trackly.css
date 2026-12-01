@@ -63,3 +63,5 @@
 .totales { -fx-text-fill: #d9a58f; -fx-font-weight: bold; }
 .ayuda { -fx-text-fill: #a39d90; -fx-font-size: 12px; }
 .tooltip { -fx-background-color: #34312f; -fx-text-fill: #e8e2d6; -fx-font-size: 13px; }
+.cifra { -fx-text-fill: #e8e2d6; -fx-font-size: 15px; -fx-font-weight: bold; }
+.text-field.campo-error, .text-field.campo-error:focused { -fx-border-color: #d9897a; }

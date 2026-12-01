@@ -45,7 +45,8 @@
             <DatePicker fx:id="dpFecha" maxWidth="Infinity" />
 
             <Label text="Hora" />
-            <TextField fx:id="txtHora" promptText="Ej: 7:30 o 19:00" />
+            <!-- campo de hora con su propio FXML y controlador (HoraController) -->
+            <fx:include fx:id="hora" source="hora.fxml" />
 
             <CheckBox fx:id="chkPago" text="Es un pago">
                 <tooltip><Tooltip text="Un pago lleva monto y categoría, y cuenta como pendiente en Inicio"/></tooltip>

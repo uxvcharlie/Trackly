@@ -105,117 +105,134 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 		<groupHeader>
 			<band height="26">
 				<printWhenExpression><![CDATA[$F{categoria} != null]]></printWhenExpression>
-				<element kind="frame" uuid="cc9504e6-fe1e-4665-8212-8c5586daa71f" x="0" y="6" width="555" height="18" mode="Opaque" backcolor="#F3EEE6">
-					<element kind="textField" uuid="d71c8ff0-a6d1-40d6-b1e4-7bb321c11aa5" x="6" y="0" width="300" height="18" forecolor="#8A3D3D" fontSize="10.0" bold="true" vTextAlign="Middle">
-						<expression><![CDATA[$F{categoria}]]></expression>
-					</element>
+				<element kind="textField" uuid="6776a018-45df-4a53-8ad4-c92d8ff5c373" x="0" y="8" width="300" height="15" forecolor="#8A3D3D" fontSize="10.0" bold="true">
+					<expression><![CDATA[$F{categoria}]]></expression>
+				</element>
+				<element kind="line" uuid="43bdc5a3-f73a-4350-8050-a95a38d027c7" x="0" y="24" width="555" height="1" forecolor="#8A3D3D">
+					<pen lineWidth="0.5"/>
 				</element>
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="22">
+			<band height="24">
 				<printWhenExpression><![CDATA[$F{categoria} != null]]></printWhenExpression>
-				<element kind="line" uuid="67213cfb-d099-458a-8d64-7ce1839491af" x="305" y="2" width="250" height="1" forecolor="#D9D3C7"/>
-				<element kind="textField" uuid="4e856b7a-27eb-4a5b-a132-8c9e75437b0f" x="250" y="5" width="305" height="14" forecolor="#6B655C" fontSize="8.5" hTextAlign="Right">
-					<expression><![CDATA["Subtotal " + $F{categoria} + ":  gastos C$ " + new java.text.DecimalFormat("#,##0.00").format($V{gastoCategoria})
-	+ ($V{ingresoCategoria}.signum() > 0 ? "  ·  ingresos C$ " + new java.text.DecimalFormat("#,##0.00").format($V{ingresoCategoria}) : "")]]></expression>
+				<element kind="line" uuid="b273282f-3b26-4531-be34-afc9beb57ce9" x="305" y="2" width="250" height="1" forecolor="#D9D3C7"/>
+				<element kind="textField" uuid="0d546764-dbb7-4919-8223-50042fb7ea44" x="129" y="5" width="190" height="14" forecolor="#6B655C" fontSize="8.5">
+					<expression><![CDATA["Subtotal de " + $F{categoria}]]></expression>
+				</element>
+				<element kind="textField" uuid="f37c949c-c77c-4198-9187-f01ac0eabf26" x="323" y="5" width="140" height="14" forecolor="#4F6B3A" fontSize="8.5" hTextAlign="Right">
+					<printWhenExpression><![CDATA[$V{ingresoCategoria}.signum() > 0]]></printWhenExpression>
+					<expression><![CDATA["+ C$ " + new java.text.DecimalFormat("#,##0.00").format($V{ingresoCategoria})]]></expression>
+				</element>
+				<element kind="textField" uuid="051751e1-687f-44a5-9616-e6b789a38866" x="467" y="5" width="88" height="14" forecolor="#1F1D1C" fontSize="8.5" bold="true" hTextAlign="Right">
+					<printWhenExpression><![CDATA[$V{gastoCategoria}.signum() > 0]]></printWhenExpression>
+					<expression><![CDATA["- C$ " + new java.text.DecimalFormat("#,##0.00").format($V{gastoCategoria})]]></expression>
 				</element>
 			</band>
 		</groupFooter>
 	</group>
 	<background splitType="Stretch"/>
-	<title height="250" splitType="Stretch">
-		<element kind="staticText" uuid="327c389b-a9e5-4e4a-9382-bf100ebd1ef6" x="0" y="0" width="250" height="32" forecolor="#8A3D3D" fontSize="22.0" bold="true">
+	<title height="282" splitType="Stretch">
+		<element kind="staticText" uuid="247357a3-a1f6-4e83-996b-f20120c993cd" x="0" y="0" width="250" height="30" forecolor="#8A3D3D" fontSize="22.0" bold="true">
 			<text><![CDATA[Trackly]]></text>
 		</element>
-		<element kind="staticText" uuid="917f0ddb-8695-4613-a649-8a8ee1b0e03c" x="255" y="0" width="300" height="14" forecolor="#6B655C" fontSize="8.0" hTextAlign="Right">
-			<text><![CDATA[REPORTE MENSUAL]]></text>
+		<element kind="staticText" uuid="73405113-3b25-41cf-aef3-5da89bd16036" x="255" y="2" width="300" height="12" forecolor="#6B655C" fontSize="9.0" hTextAlign="Right">
+			<text><![CDATA[Estado mensual]]></text>
 		</element>
-		<element kind="textField" uuid="db545f97-40e8-4caf-a823-11b6055436fd" x="255" y="13" width="300" height="22" forecolor="#1F1D1C" fontSize="15.0" bold="true" hTextAlign="Right">
-			<expression><![CDATA[new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE}).substring(0, 1).toUpperCase()
-	+ new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE}).substring(1)]]></expression>
+		<element kind="textField" uuid="51b61931-c18e-4f01-9623-242540136273" x="255" y="14" width="300" height="22" forecolor="#1F1D1C" fontSize="15.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE}).substring(0, 1).toUpperCase() + new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE}).substring(1)]]></expression>
 		</element>
-		<element kind="textField" uuid="6c4ed254-8780-48ba-83d7-1df1be36d27c" x="0" y="36" width="555" height="14" forecolor="#6B655C" fontSize="9.0">
-			<expression><![CDATA["Usuario: " + $P{USUARIO} + "   ·   Del " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{DESDE})
-	+ " al " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{HASTA})
-	+ "   ·   Emitido el " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></expression>
-		</element>
-		<element kind="line" uuid="06bb780f-97e0-48a4-96b0-3560956b75ac" x="0" y="52" width="555" height="1" forecolor="#8A3D3D">
+		<element kind="line" uuid="72a06e02-09d7-4b60-94ee-d8fa430890bb" x="0" y="42" width="555" height="1" forecolor="#8A3D3D">
 			<pen lineWidth="1.5"/>
 		</element>
-		<element kind="staticText" uuid="24bd2835-0a51-43d0-ab26-38eb639fccbd" x="0" y="58" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
+		<element kind="staticText" uuid="ce92365e-7ae6-4339-90ef-581aa99393d1" x="0" y="50" width="70" height="14" forecolor="#6B655C" fontSize="8.5">
+			<text><![CDATA[Titular]]></text>
+		</element>
+		<element kind="textField" uuid="52015d38-2f69-46be-99bb-55062cc1f8da" x="70" y="50" width="300" height="14" forecolor="#1F1D1C" fontSize="8.5">
+			<expression><![CDATA[$P{USUARIO}]]></expression>
+		</element>
+		<element kind="staticText" uuid="0010ba73-ad59-44c4-a389-a55c6f3764df" x="0" y="64" width="70" height="14" forecolor="#6B655C" fontSize="8.5">
+			<text><![CDATA[Período]]></text>
+		</element>
+		<element kind="textField" uuid="078cf65e-c494-4d88-9188-0374dd65efb4" x="70" y="64" width="300" height="14" forecolor="#1F1D1C" fontSize="8.5">
+			<expression><![CDATA["Del " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{DESDE}) + " al " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{HASTA})]]></expression>
+		</element>
+		<element kind="staticText" uuid="e78cd438-4594-4539-92b5-1bf4971381d6" x="0" y="78" width="70" height="14" forecolor="#6B655C" fontSize="8.5">
+			<text><![CDATA[Emitido]]></text>
+		</element>
+		<element kind="textField" uuid="55252bfb-9f26-4081-bd44-55a4d4ec0ba9" x="70" y="78" width="300" height="14" forecolor="#1F1D1C" fontSize="8.5">
+			<expression><![CDATA[new java.text.SimpleDateFormat("dd/MM/yyyy, HH:mm").format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="staticText" uuid="e50b4214-29af-4ce0-b44d-31d3659d5ce0" x="0" y="104" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
 			<text><![CDATA[1. Resumen del mes]]></text>
 		</element>
-		<element kind="frame" uuid="0017b929-ff03-46bd-9dee-9a2fccc36720" x="0" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
-			<element kind="staticText" uuid="7d5d3540-9631-462d-accc-d7516c9f8e79" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
-				<text><![CDATA[Presupuesto del mes]]></text>
-			</element>
-			<element kind="textField" uuid="288645c1-7b55-4385-8b9d-464d4c8049ba" x="8" y="20" width="118" height="20" forecolor="#1F1D1C" fontSize="13.0" bold="true">
-				<expression><![CDATA[$P{PRESUPUESTO} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PRESUPUESTO})]]></expression>
-			</element>
+		<element kind="staticText" uuid="235a7bb7-066b-4393-9abd-e10301f4e6c5" x="0" y="128" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
+			<text><![CDATA[Presupuesto del mes]]></text>
 		</element>
-		<element kind="frame" uuid="969e3aae-39c4-48e1-b99a-d6801d7faa6a" x="141" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
-			<element kind="staticText" uuid="694e3b65-4db8-437b-a3fb-e2ac31d95a6b" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
-				<text><![CDATA[Gastado]]></text>
-			</element>
-			<element kind="textField" uuid="214197fa-313a-4a7c-b368-168d4a51772b" x="8" y="20" width="118" height="20" forecolor="#1F1D1C" fontSize="13.0" bold="true" evaluationTime="Report">
-				<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
-			</element>
+		<element kind="textField" uuid="b63c2b9e-6752-4416-a6fd-419b29dec5f8" x="190" y="128" width="120" height="15" forecolor="#1F1D1C" fontSize="9.5" hTextAlign="Right">
+			<expression><![CDATA[$P{PRESUPUESTO} == null ? "" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PRESUPUESTO})]]></expression>
 		</element>
-		<element kind="frame" uuid="ef25ff85-63d1-4fc0-93b0-d71a1abb4299" x="282" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
-			<element kind="staticText" uuid="2c636d73-07b3-4b40-8c6b-a079c8d64c1a" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
-				<text><![CDATA[Ingresos]]></text>
-			</element>
-			<element kind="textField" uuid="85b47038-0997-46d8-b4b0-62ba800c526c" x="8" y="20" width="118" height="20" forecolor="#1F1D1C" fontSize="13.0" bold="true" evaluationTime="Report">
-				<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
-			</element>
+		<element kind="line" uuid="aa71758e-6391-4fb1-aba6-39ebb0b95f2b" x="0" y="144" width="310" height="1" forecolor="#ECE7DE"/>
+		<element kind="staticText" uuid="b5b325af-e702-431f-98f7-864193b67328" x="0" y="145" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
+			<text><![CDATA[Más ingresos]]></text>
 		</element>
-		<element kind="frame" uuid="c51d00a4-2652-42cf-b66c-30ab5e96c6f6" x="423" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
-			<element kind="staticText" uuid="f3e65e7b-9187-417e-977b-031e30d71883" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
-				<text><![CDATA[Pagos pendientes]]></text>
-			</element>
-			<element kind="textField" uuid="e8bd11b0-1c1c-4e02-a014-3a79a68d307d" x="8" y="20" width="118" height="20" forecolor="#1F1D1C" fontSize="13.0" bold="true">
-				<expression><![CDATA[$P{PENDIENTES} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PENDIENTES})]]></expression>
-			</element>
+		<element kind="textField" uuid="c2064e5b-ba6f-4408-8ab6-dbed6f27d47f" x="190" y="145" width="120" height="15" forecolor="#4F6B3A" fontSize="9.5" hTextAlign="Right" evaluationTime="Report">
+			<expression><![CDATA["+ C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
 		</element>
-		<element kind="frame" uuid="3ea6cb22-4810-46d0-a8a6-b60338923ae1" x="0" y="136" width="273" height="62" mode="Opaque" backcolor="#8A3D3D">
-			<element kind="staticText" uuid="6b848b52-4426-4369-871a-eb909e3789af" x="10" y="7" width="255" height="12" forecolor="#F3E3DC" fontSize="8.0">
-				<text><![CDATA[Disponible  (presupuesto + ingresos - gastado - pendientes)]]></text>
-			</element>
-			<element kind="textField" uuid="a9e410b6-5705-46cb-b9f5-c2652c9877fb" x="10" y="22" width="255" height="24" forecolor="#FFFFFF" fontSize="17.0" bold="true">
-				<expression><![CDATA[$P{DISPONIBLE} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{DISPONIBLE})]]></expression>
-			</element>
-			<element kind="textField" uuid="eb2b7f5b-3057-429a-9806-eff97c3a2988" x="10" y="46" width="255" height="12" forecolor="#F3E3DC" fontSize="7.5">
-				<expression><![CDATA[$P{DISPONIBLE} != null && $P{DISPONIBLE}.signum() < 0 ? "Ya se pasó del presupuesto." : "Lo que queda para el resto del mes."]]></expression>
-			</element>
+		<element kind="line" uuid="d498640a-a864-4161-8725-c52808d07c3b" x="0" y="161" width="310" height="1" forecolor="#ECE7DE"/>
+		<element kind="staticText" uuid="7dd5c115-b092-43a9-ab55-aac8cfa12bcb" x="0" y="162" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
+			<text><![CDATA[Menos lo gastado]]></text>
 		</element>
-		<element kind="frame" uuid="179f57dd-abc1-4f17-ba48-6c1ef7bc4b9d" x="282" y="136" width="273" height="62" mode="Opaque" backcolor="#F3EEE6">
-			<element kind="staticText" uuid="88ac9732-c1b2-4ccc-a7b9-da7130143eb7" x="10" y="7" width="255" height="12" forecolor="#6B655C" fontSize="8.0">
-				<text><![CDATA[Al final del mes (proyección)]]></text>
-			</element>
-			<element kind="textField" uuid="a13fb474-2e7a-479e-bc32-9e8ebaaa4e78" x="10" y="22" width="255" height="24" forecolor="#1F1D1C" fontSize="17.0" bold="true">
-				<expression><![CDATA[$P{AL_FINAL} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{AL_FINAL})]]></expression>
-			</element>
-			<element kind="textField" uuid="5863d59a-7f66-4155-bdd2-6dcd17a9ccad" x="10" y="46" width="255" height="12" forecolor="#6B655C" fontSize="7.5" textAdjust="ScaleFont">
-				<expression><![CDATA[$P{COSTO_POR_DIA} == null ? "Todavía no hay gastos ligados a una clase."
-	: "Cada día de clase cuesta C$ " + new java.text.DecimalFormat("#,##0.00").format($P{COSTO_POR_DIA})
-		+ "; faltan " + $P{DIAS_QUE_FALTAN} + ". Se gastaría C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PROYECCION}) + "."]]></expression>
-			</element>
+		<element kind="textField" uuid="eda645f7-a2e7-48b9-b3c9-d35af8c35023" x="190" y="162" width="120" height="15" forecolor="#1F1D1C" fontSize="9.5" hTextAlign="Right" evaluationTime="Report">
+			<expression><![CDATA["- C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
 		</element>
-		<element kind="staticText" uuid="9ef5ed66-710a-411e-8d3c-47762ea43744" x="0" y="214" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
+		<element kind="line" uuid="fc363ff7-a16b-4e33-9d71-d1a8a56305bc" x="0" y="178" width="310" height="1" forecolor="#ECE7DE"/>
+		<element kind="staticText" uuid="9b359add-7e2a-4fd4-90e1-01d910534c64" x="0" y="179" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
+			<text><![CDATA[Menos pagos pendientes]]></text>
+		</element>
+		<element kind="textField" uuid="02143b2c-4613-4816-9176-3873c5a1d3ba" x="190" y="179" width="120" height="15" forecolor="#1F1D1C" fontSize="9.5" hTextAlign="Right">
+			<expression><![CDATA[$P{PENDIENTES} == null ? "" : "- C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PENDIENTES})]]></expression>
+		</element>
+		<element kind="line" uuid="38a9769a-4af9-42af-91ff-c613a193df1a" x="0" y="195" width="310" height="1" forecolor="#ECE7DE"/>
+		<element kind="line" uuid="19f8475d-7fd4-4535-85b4-ebee29bf33d4" x="0" y="197" width="310" height="1" forecolor="#1F1D1C">
+			<pen lineWidth="1.0"/>
+		</element>
+		<element kind="staticText" uuid="bb2d4563-dab3-4adf-ad3c-b395caf12d23" x="0" y="201" width="190" height="18" forecolor="#8A3D3D" fontSize="11.0" bold="true">
+			<text><![CDATA[Disponible]]></text>
+		</element>
+		<element kind="textField" uuid="f1822d54-e185-467b-a6a1-328e605903f3" x="190" y="201" width="120" height="18" forecolor="#8A3D3D" fontSize="11.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA[$P{DISPONIBLE} == null ? "" : "C$ " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($P{DISPONIBLE})]]></expression>
+		</element>
+		<element kind="textField" uuid="a5e65e03-abca-4097-9f02-a0479bea1b75" x="0" y="221" width="310" height="12" forecolor="#6B655C" fontSize="8.0">
+			<expression><![CDATA[$P{DISPONIBLE} != null && $P{DISPONIBLE}.signum() < 0 ? "Se gastó más de lo que había para el mes." : "Es lo que queda libre para el resto del mes."]]></expression>
+		</element>
+		<element kind="staticText" uuid="d59ce613-a68e-4e42-9457-3f6f35a6a4e2" x="345" y="128" width="210" height="15" forecolor="#1F1D1C" fontSize="9.5" bold="true">
+			<text><![CDATA[Proyección al cierre del mes]]></text>
+		</element>
+		<element kind="textField" uuid="b90152ff-2936-4f1f-8f89-293a6df0905a" x="345" y="145" width="210" height="22" forecolor="#1F1D1C" fontSize="14.0" bold="true">
+			<expression><![CDATA[$P{AL_FINAL} == null ? "Sin datos todavía" : "C$ " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($P{AL_FINAL})]]></expression>
+		</element>
+		<element kind="textField" uuid="fca8692a-925f-463e-b01c-8cf0afddc755" x="345" y="169" width="210" height="50" forecolor="#6B655C" fontSize="8.0" textAdjust="ScaleFont">
+			<expression><![CDATA[$P{COSTO_POR_DIA} == null ? "Aparece cuando haya gastos ligados a una clase, porque se calcula con lo que cuesta cada día de clase."
+	: "Cada día de clase cuesta en promedio C$ " + new java.text.DecimalFormat("#,##0.00").format($P{COSTO_POR_DIA}) + " y faltan " + $P{DIAS_QUE_FALTAN} + " días de clase. Si se sigue igual, el mes cierra con C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PROYECCION}) + " gastados."]]></expression>
+		</element>
+		<element kind="staticText" uuid="234f9f43-f124-4598-b16b-07c77b667681" x="0" y="244" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
 			<text><![CDATA[2. Movimientos del mes, agrupados por categoría]]></text>
 		</element>
-		<element kind="textField" uuid="7e5a5bb7-7d60-4ba1-8c62-b93e6ef36e4c" x="0" y="232" width="555" height="14" forecolor="#6B655C" fontSize="8.5">
+		<element kind="textField" uuid="d97371b5-3b84-4cb5-afa1-d39ab6f24ac2" x="0" y="264" width="555" height="14" forecolor="#6B655C" fontSize="8.5">
 			<printWhenExpression><![CDATA[$F{categoria} == null]]></printWhenExpression>
 			<expression><![CDATA["No hay movimientos registrados en este mes."]]></expression>
 		</element>
 	</title>
 	<pageHeader height="24" splitType="Stretch">
 		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
-		<element kind="textField" uuid="7a2d1c9e-ef36-47ce-a998-ab3c44b18c69" x="0" y="2" width="555" height="14" forecolor="#6B655C" fontSize="8.0">
-			<expression><![CDATA["Trackly  ·  Reporte mensual de " + new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE}) + "  ·  " + $P{USUARIO}]]></expression>
+		<element kind="textField" uuid="01bd0a4a-831a-4565-83df-2f0b134718c5" x="0" y="2" width="300" height="14" forecolor="#6B655C" fontSize="8.0">
+			<expression><![CDATA["Estado mensual de " + new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE})]]></expression>
 		</element>
-		<element kind="line" uuid="0b388e60-afed-41bf-a335-6691ec2e7379" x="0" y="19" width="555" height="1" forecolor="#8A3D3D"/>
+		<element kind="textField" uuid="d1b1ed3f-0515-4faf-b705-b39ac3716e0c" x="300" y="2" width="255" height="14" forecolor="#6B655C" fontSize="8.0" hTextAlign="Right">
+			<expression><![CDATA[$P{USUARIO}]]></expression>
+		</element>
+		<element kind="line" uuid="6577d3ec-b5b8-415b-996c-903a4fa414e7" x="0" y="19" width="555" height="1" forecolor="#8A3D3D"/>
 	</pageHeader>
 	<columnHeader height="20" splitType="Stretch">
 		<printWhenExpression><![CDATA[$F{categoria} != null]]></printWhenExpression>
@@ -264,7 +281,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 	<pageFooter height="22" splitType="Stretch">
 		<element kind="line" uuid="b59616d2-2395-4bd1-abbb-cd6e8f6dcdcc" x="0" y="4" width="555" height="1" forecolor="#D9D3C7"/>
 		<element kind="staticText" uuid="c5f4aa47-8fe2-43c6-af10-7571583ef352" x="0" y="8" width="300" height="12" forecolor="#6B655C" fontSize="7.5">
-			<text><![CDATA[Trackly · tablero personal · Programación de Escritorio, UAM]]></text>
+			<text><![CDATA[Trackly, Programación de Escritorio (UAM)]]></text>
 		</element>
 		<element kind="textField" uuid="fcc89998-2ec4-4b65-bca8-9a49a844d335" x="405" y="8" width="110" height="12" forecolor="#6B655C" fontSize="7.5" hTextAlign="Right">
 			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
@@ -273,7 +290,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
 		</element>
 	</pageFooter>
-	<summary height="650" splitType="Stretch">
+	<summary height="590" splitType="Stretch">
 		<element kind="frame" removeLineWhenBlank="true" uuid="45726615-16e1-42e5-905d-8f52b632a51e" x="305" y="8" width="250" height="52">
 			<printWhenExpression><![CDATA[$F{categoria} != null]]></printWhenExpression>
 			<element kind="line" uuid="43320652-f370-43b5-b4fa-de92e6b41d5c" x="0" y="0" width="250" height="1" forecolor="#1F1D1C"/>
@@ -394,20 +411,72 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 			<expression><![CDATA[$P{SUB_HORARIO}]]></expression>
 		</element>
-		<element kind="staticText" uuid="28f6335b-60ac-485b-b951-8c94ea880b03" positionType="Float" x="0" y="418" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
+		<element kind="staticText" uuid="dcf38c53-d7af-4498-aff4-850866d4ad8b" positionType="Float" x="0" y="418" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
 			<text><![CDATA[6. Cómo leer este reporte]]></text>
 		</element>
-		<element kind="staticText" uuid="baec3fd8-ad1d-4df4-ae42-4f7a2af10024" positionType="Float" x="0" y="438" width="555" height="200" forecolor="#3A3633" fontSize="8.5">
-			<paragraph lineSpacing="1_1_2" spacingAfter="2"/>
-			<text><![CDATA[• Presupuesto del mes: el monto que el usuario se puso como límite para gastar este mes.
-• Gastado: la suma de todos los gastos registrados en Finanzas entre el primer y el último día del mes.
-• Ingresos: la suma de los ingresos del mes (salario, ventas, regalos). Se suman a lo que hay para gastar.
-• Pagos pendientes: recordatorios de pago que todavía no se marcaron como pagados y vencen hasta fin de mes (incluye los atrasados).
-• Disponible = presupuesto + ingresos - gastado - pagos pendientes. Es lo que queda libre para el resto del mes; si sale negativo, ya se gastó más de lo que había.
-• Proyección: cuánto se habrá gastado al terminar el mes si se sigue igual. Se calcula con el promedio de lo que cuesta cada día de clase (gasto en días de clase / días con ese gasto) por los días de clase que faltan, más lo gastado y lo pendiente. "Al final del mes" es presupuesto + ingresos - proyección.
-• Subtotal por categoría: lo gastado y lo ingresado en cada categoría, debajo de su grupo de movimientos.
-• Balance del mes = total de ingresos - total de gastos de los movimientos listados.
-• Recordatorios y pagos (sección 4) y Horario (sección 5) muestran lo agendado y cuánto se gastó en cada clase.]]></text>
+		<element kind="frame" uuid="16272640-6e94-4d0f-a5be-9d9fad84e985" positionType="Float" x="0" y="440" width="555" height="15">
+			<element kind="textField" uuid="eeefda93-fec5-45e2-b7c6-43025c7be02e" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Presupuesto del mes"]]></expression>
+			</element>
+			<element kind="textField" uuid="24420746-6d8d-464b-9c68-4188ebc1b848" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["El monto que el titular se puso como límite para gastar en el mes."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="e933b3c0-cde4-4c27-b105-005f1fce4d4e" positionType="Float" x="0" y="457" width="555" height="15">
+			<element kind="textField" uuid="71243471-9a2d-4276-a1db-026f3c5587c0" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Ingresos"]]></expression>
+			</element>
+			<element kind="textField" uuid="1f269361-d8d5-4b6d-96f9-90c4daca2962" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["Lo que entró en el mes: salario, ventas, regalos. Se suma a lo que hay para gastar."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="b8a2c4bf-d67e-4aeb-9fac-909d961844fa" positionType="Float" x="0" y="474" width="555" height="15">
+			<element kind="textField" uuid="5a60682a-2fef-4607-8a55-d2ce8fb7ee3e" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Gastado"]]></expression>
+			</element>
+			<element kind="textField" uuid="8703656f-9c8b-4bcc-8432-37ad1f00e5e8" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["La suma de los gastos registrados en Finanzas entre el primer y el último día del mes."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="4a672934-16f5-4984-8b18-f45215e23d1c" positionType="Float" x="0" y="491" width="555" height="15">
+			<element kind="textField" uuid="37a1da0e-e5dd-4d48-aa41-9d4b3265e036" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Pagos pendientes"]]></expression>
+			</element>
+			<element kind="textField" uuid="03307f9e-3ae5-40ca-b7b3-17f3c06944da" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["Recordatorios de pago que vencen hasta fin de mes y todavía no se pagaron, incluidos los atrasados."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="ea7bb331-1837-4b8b-9eaa-2f93bc64a3ae" positionType="Float" x="0" y="508" width="555" height="15">
+			<element kind="textField" uuid="5df1ace7-bc3f-4161-a8b1-6fd561df1a2d" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Disponible"]]></expression>
+			</element>
+			<element kind="textField" uuid="38095856-3a80-42b3-b001-28f27d6b0377" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["Presupuesto más ingresos, menos lo gastado y menos los pagos pendientes. Si es negativo, ya se gastó más de lo que había."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="133a71dc-0bd3-4160-b2bf-9caf0d16e90a" positionType="Float" x="0" y="525" width="555" height="15">
+			<element kind="textField" uuid="a630e5d5-03db-4b4d-9fc9-2a3700e4388d" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Proyección al cierre"]]></expression>
+			</element>
+			<element kind="textField" uuid="537ae6a4-ca1c-488c-88fe-6bb888f2fd6d" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["Lo que quedaría al terminar el mes si se sigue gastando igual. Toma lo que cuesta en promedio cada día de clase (gasto en días de clase dividido entre los días con ese gasto), lo multiplica por los días de clase que faltan y lo suma a lo gastado y a lo pendiente."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="33217dc1-0a4e-40e5-bee6-af190bcc9b3e" positionType="Float" x="0" y="542" width="555" height="15">
+			<element kind="textField" uuid="625d7a90-cf5f-4d0d-9781-7eaec3700317" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Subtotal"]]></expression>
+			</element>
+			<element kind="textField" uuid="a4f21056-af90-4bf1-a86d-bc242674730f" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["Lo gastado y lo ingresado en cada categoría, al final de su grupo de movimientos."]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="32b11373-2aa9-47b2-97a8-fe5055c60dbf" positionType="Float" x="0" y="559" width="555" height="15">
+			<element kind="textField" uuid="85dd6c5f-ee07-4bd2-a045-3f664efb6836" x="0" y="0" width="130" height="13" forecolor="#1F1D1C" fontSize="8.5" bold="true" textAdjust="StretchHeight">
+				<expression><![CDATA["Balance del mes"]]></expression>
+			</element>
+			<element kind="textField" uuid="9c2885a4-9963-4f81-a46c-a0a3e6cf1780" x="135" y="0" width="420" height="13" forecolor="#3A3633" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA["Total de ingresos menos total de gastos de los movimientos listados."]]></expression>
+			</element>
 		</element>
 	</summary>
 </jasperReport>

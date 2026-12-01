@@ -76,7 +76,11 @@ public class FinanzasController {
     @FXML private ComboBox<String> cmbFiltroTipo;
     @FXML private TextField txtMontoMin;
     @FXML private TextField txtMontoMax;
-    @FXML private Label lblTotales;
+    @FXML private Label lblTotales;      // aquí solo salen los avisos del filtro
+    @FXML private Label lblCantidad;
+    @FXML private Label lblIngresos;
+    @FXML private Label lblGastos;
+    @FXML private Label lblBalance;
     @FXML private Label lblMensaje;
     @FXML private Button btnBorrar;
     @FXML private Button btnAnterior;
@@ -241,8 +245,15 @@ public class FinanzasController {
         tblMovimientos.setItems(FXCollections.observableArrayList(
                 MovimientoDAO.listar(idUsuario(), filtro, pagina * POR_PAGINA, POR_PAGINA)));
 
-        lblTotales.setText(r.cantidad() + " movimientos   ·   Ingresos C$ " + dinero(r.ingresos())
-                + "   ·   Gastos C$ " + dinero(r.gastos()) + "   ·   Balance C$ " + dinero(r.balance()));
+        lblTotales.setText("");
+        lblCantidad.setText(String.format("%,d", r.cantidad()));
+        lblIngresos.setText("C$ " + conMiles(r.ingresos()));
+        lblGastos.setText("C$ " + conMiles(r.gastos()));
+        lblBalance.setText("C$ " + conMiles(r.balance()));
+        lblBalance.getStyleClass().remove("negativo");
+        if (r.balance().signum() < 0) {
+            lblBalance.getStyleClass().add("negativo");
+        }
         lblPagina.setText("Página " + (pagina + 1) + " de " + paginas);
         btnAnterior.setDisable(pagina == 0);
         btnSiguiente.setDisable(pagina >= paginas - 1);
@@ -538,6 +549,10 @@ public class FinanzasController {
 
     private static BigDecimal efecto(TipoMovimiento tipo, BigDecimal monto) {
         return tipo == TipoMovimiento.INGRESO ? monto : monto.negate();
+    }
+
+    private static String conMiles(BigDecimal monto) {
+        return new java.text.DecimalFormat("#,##0.00").format(monto);
     }
 
     private static String dinero(BigDecimal monto) {

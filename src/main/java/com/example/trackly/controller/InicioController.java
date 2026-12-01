@@ -12,7 +12,11 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.control.ProgressBar;
 
 import java.math.BigDecimal;
@@ -39,12 +43,40 @@ public class InicioController {
     @FXML private Label lblBarra;
     @FXML private PieChart graficaCategorias;
     @FXML private BarChart<String, Number> graficaMaterias;
-    @FXML private ListView<String> listaPagos;
+    @FXML private ListView<Recordatorio> listaPagos;
     @FXML private Label lblProximaClase;
     @FXML private Label lblEstado;
 
     @FXML
     private void initialize() {
+        // cada pago como una fila con columnas: fecha, título y monto alineado a la derecha
+        listaPagos.setCellFactory(lista -> new ListCell<>() {
+            private final Label fecha = new Label();
+            private final Label titulo = new Label();
+            private final Label monto = new Label();
+            private final HBox fila = new HBox(12, fecha, titulo, monto);
+
+            {
+                fecha.setMinWidth(105);
+                fecha.getStyleClass().add("dato-titulo");
+                titulo.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(titulo, Priority.ALWAYS);
+                monto.setMinWidth(Region.USE_PREF_SIZE);
+            }
+
+            @Override
+            protected void updateItem(Recordatorio p, boolean vacia) {
+                super.updateItem(p, vacia);
+                if (vacia || p == null) {
+                    setGraphic(null);
+                    return;
+                }
+                fecha.setText(p.getFechaHora().format(FORMATO_PAGO));
+                titulo.setText(p.getTitulo());
+                monto.setText(dinero(p.getMonto()));
+                setGraphic(fila);
+            }
+        });
         graficaMaterias.setLegendVisible(false);
         graficaMaterias.setAnimated(false);
         graficaCategorias.setAnimated(false);
@@ -135,8 +167,7 @@ public class InicioController {
 
         listaPagos.getItems().clear();
         for (Recordatorio p : datos.pagos()) {
-            listaPagos.getItems().add(p.getFechaHora().format(FORMATO_PAGO) + "  ·  " + p.getTitulo()
-                    + "  ·  " + dinero(p.getMonto()));
+            listaPagos.getItems().add(p);
         }
         if (datos.pagos().isEmpty()) {
             listaPagos.setPlaceholder(new Label("No hay pagos pendientes"));
@@ -155,7 +186,7 @@ public class InicioController {
     }
 
     private static String dinero(BigDecimal monto) {
-        return "C$ " + monto.setScale(2, RoundingMode.HALF_UP).toPlainString();
+        return "C$ " + new java.text.DecimalFormat("#,##0.00").format(monto);   // 18,575.00
     }
 
     private static String capitalizar(String s) {

@@ -46,10 +46,10 @@
             <ComboBox fx:id="cmbDia" maxWidth="Infinity" promptText="Lunes a domingo" />
 
             <Label text="Hora de inicio" />
-            <TextField fx:id="txtHoraInicio" promptText="08:00" />
+            <fx:include fx:id="horaInicio" source="hora.fxml" />
 
             <Label text="Hora de fin" />
-            <TextField fx:id="txtHoraFin" promptText="10:00" />
+            <fx:include fx:id="horaFin" source="hora.fxml" />
 
             <Label text="Materia" />
             <TextField fx:id="txtMateria" promptText="Ej: Programación de Escritorio" />
