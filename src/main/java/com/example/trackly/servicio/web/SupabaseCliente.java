@@ -66,6 +66,24 @@ public class SupabaseCliente {
         return enviar(peticion, 200);
     }
 
+    /** Respuesta de un GET paginado: el JSON de la página y cuántas filas hay en total con esos filtros. */
+    public record Pagina(String cuerpo, long total) {
+    }
+
+    // GET con "Prefer: count=exact": Supabase manda en la cabecera Content-Range el total,
+    // por ejemplo "0-199/1000" (filas 0 a 199 de 1000), sin tener que traer las 1000.
+    public Pagina getPagina(String tabla, String filtros) {
+        HttpRequest peticion = base(tabla, filtros)
+                .header("Accept", "application/json")
+                .header("Prefer", "count=exact")
+                .GET()
+                .build();
+        HttpResponse<String> respuesta = enviarCompleto(peticion, 200, 206);
+        String rango = respuesta.headers().firstValue("Content-Range").orElse("*/0");
+        String total = rango.substring(rango.indexOf('/') + 1);
+        return new Pagina(respuesta.body(), "*".equals(total) ? -1 : Long.parseLong(total));
+    }
+
     private HttpRequest.Builder base(String tabla, String filtros) {
         String direccion = url + "/rest/v1/" + tabla + (filtros == null ? "" : "?" + filtros);
         return HttpRequest.newBuilder(URI.create(direccion))
@@ -75,12 +93,16 @@ public class SupabaseCliente {
     }
 
     private String enviar(HttpRequest peticion, int... codigosEsperados) {
+        return enviarCompleto(peticion, codigosEsperados).body();
+    }
+
+    private HttpResponse<String> enviarCompleto(HttpRequest peticion, int... codigosEsperados) {
         try {
             HttpResponse<String> respuesta =
                     http.send(peticion, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             for (int codigo : codigosEsperados) {
                 if (respuesta.statusCode() == codigo) {
-                    return respuesta.body();
+                    return respuesta;
                 }
             }
             throw new SupabaseException(respuesta.statusCode(), respuesta.body());

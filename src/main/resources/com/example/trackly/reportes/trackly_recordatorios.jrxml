@@ -42,7 +42,7 @@ ORDER BY r.fecha_hora]]></query>
 	</variable>
 	<title height="44" splitType="Stretch">
 		<element kind="staticText" uuid="c3908d4e-262e-4ea6-a0c2-d4f3d4c65ffe" x="0" y="0" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
-			<text><![CDATA[Recordatorios y pagos]]></text>
+			<text><![CDATA[4. Recordatorios y pagos]]></text>
 		</element>
 		<element kind="staticText" uuid="185715f7-c752-4e7f-bea2-0c70bf9fd282" x="0" y="18" width="555" height="12" forecolor="#6B655C" fontSize="8.0">
 			<text><![CDATA[Los del mes y los pendientes que quedaron atrasados de meses anteriores.]]></text>

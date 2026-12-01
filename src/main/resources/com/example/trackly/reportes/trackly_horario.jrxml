@@ -38,7 +38,7 @@ ORDER BY cl.dia, cl.hora_inicio]]></query>
 	</group>
 	<title height="44" splitType="Stretch">
 		<element kind="staticText" uuid="f96c129e-cfeb-46bb-a5dc-8cfd443a71ca" x="0" y="0" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
-			<text><![CDATA[Horario de clases]]></text>
+			<text><![CDATA[5. Horario de clases]]></text>
 		</element>
 		<element kind="staticText" uuid="5471b5fe-eb92-483a-bf70-635258d8f81a" x="0" y="18" width="555" height="12" forecolor="#6B655C" fontSize="8.0">
 			<text><![CDATA[Con lo que se gastó este mes en los movimientos ligados a cada clase.]]></text>

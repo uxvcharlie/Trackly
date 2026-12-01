@@ -19,7 +19,9 @@
                 <DatePicker fx:id="dpDesde" prefWidth="160.0" />
                 <Label text="Hasta:" />
                 <DatePicker fx:id="dpHasta" prefWidth="160.0" />
-                <Button fx:id="btnConsultar" defaultButton="true" onAction="#consultar" text="Consultar" />
+                <Button fx:id="btnConsultar" defaultButton="true" onAction="#consultar" text="Consultar">
+                    <tooltip><Tooltip text="Trae de Supabase (GET) lo respaldado entre esas fechas"/></tooltip>
+                </Button>
             </HBox>
         </VBox>
     </top>
@@ -40,8 +42,16 @@
     </center>
 
     <bottom>
-        <Label fx:id="lblResumen" wrapText="true">
+        <VBox spacing="8.0">
             <BorderPane.margin><Insets top="10"/></BorderPane.margin>
-        </Label>
+            <Label fx:id="lblResumen" styleClass="totales" wrapText="true" />
+            <HBox alignment="CENTER" spacing="10.0">
+                <Button fx:id="btnAnterior" onAction="#paginaAnterior" text="‹ Anterior" />
+                <Label fx:id="lblPagina" />
+                <Button fx:id="btnSiguiente" onAction="#paginaSiguiente" text="Siguiente ›" />
+            </HBox>
+            <Label styleClass="ayuda" wrapText="true"
+                   text="Se traen 200 filas por página: aunque en Supabase haya miles, solo se descarga lo que se ve." />
+        </VBox>
     </bottom>
 </BorderPane>

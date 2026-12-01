@@ -21,6 +21,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+import javafx.util.converter.LocalDateStringConverter;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -72,12 +73,25 @@ public class FinanzasController {
 
     @FXML private Button btnRespaldar;
     @FXML private Button btnVerRespaldo;
+    @FXML private ComboBox<String> cmbFiltroTipo;
+    @FXML private TextField txtMontoMin;
+    @FXML private TextField txtMontoMax;
+    @FXML private Label lblTotales;
+    @FXML private Label lblMensaje;
+    @FXML private Button btnBorrar;
+    @FXML private Button btnAnterior;
+    @FXML private Button btnSiguiente;
+    @FXML private Label lblPagina;
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FORMATO_MES =
             DateTimeFormatter.ofPattern("MMMM yyyy", Locale.of("es", "NI"));
 
+    private static final int POR_PAGINA = 100;   // con miles de movimientos la tabla carga de 100 en 100
+    private static final String TODOS = "Todos", GASTOS = "Gastos", INGRESOS = "Ingresos";
+
     private Movimiento seleccionado;
+    private int pagina = 0;
 
     @FXML
     private void initialize() {
@@ -107,11 +121,19 @@ public class FinanzasController {
             return new SimpleStringProperty(signo + m.getMonto().toPlainString());
         });
 
+        // textos largos: "…" en la celda y completo en el tooltip
+        colNota.setCellFactory(Celdas.conTooltip());
+        colCategoria.setCellFactory(Celdas.conTooltip());
+        colClase.setCellFactory(Celdas.conTooltip());
+
         tblMovimientos.getSelectionModel().selectedItemProperty().addListener((obs, viejo, nuevo) -> {
             if (nuevo != null) {
                 cargarEnFormulario(nuevo);
+                lblMensaje.setText("");
             }
         });
+        // Borrar solo se puede con una fila elegida
+        btnBorrar.disableProperty().bind(tblMovimientos.getSelectionModel().selectedItemProperty().isNull());
     }
 
     /** Se llama al abrir la pestaña: trae las clases nuevas del Horario y los gastos que creó Pagar. */
@@ -130,6 +152,20 @@ public class FinanzasController {
         cmbFiltroCategoria.setItems(FXCollections.observableArrayList(categorias));
         cmbClase.setItems(FXCollections.observableArrayList(MovimientoDAO.listarClases(idUsuario())));
         cmbTipo.setItems(FXCollections.observableArrayList(TipoMovimiento.values()));
+        cmbTipo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(TipoMovimiento tipo) {
+                return tipo == null ? "" : tipo == TipoMovimiento.GASTO ? "Gasto" : "Ingreso";
+            }
+
+            @Override
+            public TipoMovimiento fromString(String texto) {
+                return null;
+            }
+        });
+        // la fecha se escribe y se ve como 30/11/2026, sin importar el idioma de la PC
+        dpFecha.setConverter(new LocalDateStringConverter(FORMATO_FECHA, FORMATO_FECHA));
+        dpFecha.setPromptText("dd/mm/aaaa");
 
         ObservableList<YearMonth> meses = FXCollections.observableArrayList();
         YearMonth actual = YearMonth.now();
@@ -137,6 +173,8 @@ public class FinanzasController {
             meses.add(actual.minusMonths(i));
         }
         cmbFiltroMes.setItems(meses);
+        cmbFiltroTipo.setItems(FXCollections.observableArrayList(TODOS, GASTOS, INGRESOS));
+        cmbFiltroTipo.setValue(TODOS);
         cmbFiltroMes.setConverter(new StringConverter<>() {
             @Override
             public String toString(YearMonth mes) {
@@ -148,6 +186,8 @@ public class FinanzasController {
                 return null;
             }
         });
+        // por defecto solo el mes actual: no se carga todo el historial de una vez
+        cmbFiltroMes.setValue(actual);
     }
 
     private void configurarFormulario() {
@@ -162,12 +202,62 @@ public class FinanzasController {
         dpFecha.valueProperty().addListener((obs, viejo, nuevo) -> sugerirClase());
     }
 
-    private void cargarMovimientos() {
+    /** Arma el filtro con lo que hay arriba. Devuelve null (y avisa) si un monto está mal escrito. */
+    private MovimientoDAO.Filtro filtroActual() {
         YearMonth mes = cmbFiltroMes.getValue();
         Categoria categoria = cmbFiltroCategoria.getValue();
-        Integer idCategoria = categoria == null ? null : categoria.getId();
+        TipoMovimiento tipo = GASTOS.equals(cmbFiltroTipo.getValue()) ? TipoMovimiento.GASTO
+                : INGRESOS.equals(cmbFiltroTipo.getValue()) ? TipoMovimiento.INGRESO : null;
+        BigDecimal min, max;
+        try {
+            min = montoDeFiltro(txtMontoMin);
+            max = montoDeFiltro(txtMontoMax);
+        } catch (NumberFormatException e) {
+            lblTotales.setText("El monto del filtro tiene que ser un número, por ejemplo 100 o 250.50.");
+            return null;
+        }
+        if (min != null && max != null && min.compareTo(max) > 0) {
+            lblTotales.setText("El monto \"desde\" no puede ser mayor que el \"hasta\".");
+            return null;
+        }
+        return new MovimientoDAO.Filtro(mes == null ? null : mes.atDay(1), mes == null ? null : mes.atEndOfMonth(),
+                categoria == null ? null : categoria.getId(), tipo, min, max);
+    }
+
+    private static BigDecimal montoDeFiltro(TextField campo) {
+        String texto = campo.getText().trim().replace(",", "");
+        return texto.isEmpty() ? null : new BigDecimal(texto);
+    }
+
+    private void cargarMovimientos() {
+        MovimientoDAO.Filtro filtro = filtroActual();
+        if (filtro == null) {
+            return;
+        }
+        // los totales los suma la base con todo lo filtrado; la tabla solo trae la página
+        MovimientoDAO.Resumen r = MovimientoDAO.resumen(idUsuario(), filtro);
+        int paginas = (int) Math.max(1, (r.cantidad() + POR_PAGINA - 1) / POR_PAGINA);
+        pagina = Math.min(pagina, paginas - 1);
         tblMovimientos.setItems(FXCollections.observableArrayList(
-                MovimientoDAO.listar(idUsuario(), mes, idCategoria)));
+                MovimientoDAO.listar(idUsuario(), filtro, pagina * POR_PAGINA, POR_PAGINA)));
+
+        lblTotales.setText(r.cantidad() + " movimientos   ·   Ingresos C$ " + dinero(r.ingresos())
+                + "   ·   Gastos C$ " + dinero(r.gastos()) + "   ·   Balance C$ " + dinero(r.balance()));
+        lblPagina.setText("Página " + (pagina + 1) + " de " + paginas);
+        btnAnterior.setDisable(pagina == 0);
+        btnSiguiente.setDisable(pagina >= paginas - 1);
+    }
+
+    @FXML
+    private void paginaAnterior() {
+        pagina--;
+        cargarMovimientos();
+    }
+
+    @FXML
+    private void paginaSiguiente() {
+        pagina++;
+        cargarMovimientos();
     }
 
     private void cargarEnFormulario(Movimiento m) {
@@ -206,6 +296,7 @@ public class FinanzasController {
 
     @FXML
     private void filtrar() {
+        pagina = 0;
         cargarMovimientos();
     }
 
@@ -213,6 +304,10 @@ public class FinanzasController {
     private void quitarFiltros() {
         cmbFiltroMes.setValue(null);
         cmbFiltroCategoria.setValue(null);
+        cmbFiltroTipo.setValue(TODOS);
+        txtMontoMin.clear();
+        txtMontoMax.clear();
+        pagina = 0;
         cargarMovimientos();
     }
 
@@ -267,8 +362,10 @@ public class FinanzasController {
                 MovimientoDAO.actualizar(seleccionado.getId(), idUsuario(), categoria, clase,
                         tipo, monto, fecha, notaFinal);
             }
+            boolean eraNuevo = seleccionado == null;
             cargarMovimientos();
             nuevo();
+            exito(eraNuevo ? "Movimiento guardado." : "Cambios guardados.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo guardar el movimiento.");
             e.printStackTrace();
@@ -297,6 +394,7 @@ public class FinanzasController {
             MovimientoDAO.borrar(seleccionado.getId(), idUsuario());
             cargarMovimientos();
             nuevo();
+            exito("Movimiento borrado.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo borrar el movimiento.");
             e.printStackTrace();
@@ -310,23 +408,32 @@ public class FinanzasController {
         return cmbFiltroMes.getValue() == null ? YearMonth.now() : cmbFiltroMes.getValue();
     }
 
+    /** Pide el rango de fechas y sube a Supabase (POST) los movimientos de ese rango. */
     @FXML
     private void respaldarEnNube() {
         Usuario usuario = Sesion.getUsuario();
         YearMonth mes = mesParaRespaldo();
+        DialogoRango.Rango rango = DialogoRango.pedir(btnRespaldar.getScene().getWindow(), "Respaldar en la nube",
+                "¿Qué movimientos querés subir a Supabase?", "Respaldar",
+                mes.atDay(1), mes.atEndOfMonth()).orElse(null);
+        if (rango == null) {
+            return;   // le dio Cancelar
+        }
         Task<Integer> tarea = new Task<>() {
             @Override
             protected Integer call() {
                 // la red y la base van aquí, fuera del hilo de la pantalla
-                return new RespaldoNube(SupabaseCliente.desdeEntorno()).respaldar(usuario, mes);
+                return new RespaldoNube(SupabaseCliente.desdeEntorno())
+                        .respaldarRango(usuario, rango.desde(), rango.hasta());
             }
         };
+        String periodo = "del " + rango.desde().format(FORMATO_FECHA) + " al " + rango.hasta().format(FORMATO_FECHA);
         tarea.setOnSucceeded(e -> {
             bloquearBotonesNube(false);
             int subidos = tarea.getValue();
             String texto = subidos == 0
-                    ? "No hay movimientos en " + mes.format(FORMATO_MES) + " para respaldar."
-                    : "Se respaldaron " + subidos + " movimientos de " + mes.format(FORMATO_MES) + " en Supabase.";
+                    ? "No hay movimientos " + periodo + " para respaldar."
+                    : "Se respaldaron " + subidos + " movimientos " + periodo + " en Supabase.";
             mostrarInfo("Respaldo en la nube", texto);
         });
         tarea.setOnFailed(e -> {
@@ -334,7 +441,9 @@ public class FinanzasController {
             AvisosNube.mostrarError(tarea.getException());
         });
         bloquearBotonesNube(true);
-        new Thread(tarea, "respaldo-nube").start();
+        Thread hilo = new Thread(tarea, "respaldo-nube");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     /** Abre la ventana "Consultar respaldo" (respaldo.fxml) con el mes filtrado como rango inicial. */
@@ -437,6 +546,12 @@ public class FinanzasController {
 
     private static String nombreMes(YearMonth mes) {
         return mes.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es")));
+    }
+
+    /** Mensaje corto en verde debajo del formulario: confirma que se guardó. */
+    private void exito(String texto) {
+        lblMensaje.getStyleClass().setAll("label", "exito");
+        lblMensaje.setText(texto);
     }
 
     private void mostrarAviso(String mensaje) {

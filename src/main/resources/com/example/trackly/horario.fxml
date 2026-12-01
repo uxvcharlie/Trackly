@@ -58,10 +58,17 @@
             <TextField fx:id="txtAula" promptText="Ej: B-204" />
 
             <HBox spacing="8.0">
-                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo" />
-                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar" />
-                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar" />
+                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo">
+                    <tooltip><Tooltip text="Limpia el formulario para una clase nueva"/></tooltip>
+                </Button>
+                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar">
+                    <tooltip><Tooltip text="Guarda la clase (Enter)"/></tooltip>
+                </Button>
+                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar">
+                    <tooltip><Tooltip text="Borra la clase seleccionada"/></tooltip>
+                </Button>
             </HBox>
+            <Label fx:id="lblMensaje" wrapText="true" />
             <Label style="-fx-text-fill: gray;" wrapText="true"
                    text="Lo gastado sale de los gastos de Finanzas ligados a cada clase." />
         </VBox>

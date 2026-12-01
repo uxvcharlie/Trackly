@@ -57,3 +57,9 @@
 /* Colores planos en las gráficas, sin degradado */
 .chart-pie { -fx-background-color: -fx-pie-color; -fx-border-color: #1a1918; -fx-border-width: 2; }
 .chart-bar { -fx-background-color: -fx-bar-fill; -fx-background-insets: 0; }
+
+/* Mensajes y totales */
+.exito { -fx-text-fill: #9fb48a; }
+.totales { -fx-text-fill: #d9a58f; -fx-font-weight: bold; }
+.ayuda { -fx-text-fill: #a39d90; -fx-font-size: 12px; }
+.tooltip { -fx-background-color: #34312f; -fx-text-fill: #e8e2d6; -fx-font-size: 13px; }

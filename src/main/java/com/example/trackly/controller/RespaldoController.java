@@ -35,6 +35,14 @@ public class RespaldoController {
     @FXML private TableColumn<MovimientoNube, String> colNota;
     @FXML private TableColumn<MovimientoNube, BigDecimal> colMonto;
     @FXML private Label lblResumen;
+    @FXML private Label lblPagina;
+    @FXML private Button btnAnterior;
+    @FXML private Button btnSiguiente;
+
+    private static final int POR_PAGINA = 200;
+    private int pagina = 0;
+    private LocalDate desdeConsultado;
+    private LocalDate hastaConsultado;
 
     private Usuario usuario;
 
@@ -49,6 +57,10 @@ public class RespaldoController {
         colCategoria.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().categoria()));
         colNota.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().nota() == null ? "" : c.getValue().nota()));
+        colNota.setCellFactory(Celdas.conTooltip());
+        colCategoria.setCellFactory(Celdas.conTooltip());
+        btnAnterior.setDisable(true);
+        btnSiguiente.setDisable(true);
         colMonto.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().monto()));
         colMonto.setCellFactory(columna -> celdaConFormato(m -> m.setScale(2, RoundingMode.HALF_UP).toPlainString()));
         tblRespaldo.setPlaceholder(new Label("No hay nada respaldado entre esas fechas."));
@@ -68,6 +80,7 @@ public class RespaldoController {
         consultar();
     }
 
+    /** Botón Consultar: valida el rango y trae la primera página. */
     @FXML
     private void consultar() {
         LocalDate desde = dpDesde.getValue();
@@ -80,22 +93,41 @@ public class RespaldoController {
             lblResumen.setText("La fecha \"Desde\" tiene que ser antes de \"Hasta\".");
             return;
         }
+        desdeConsultado = desde;
+        hastaConsultado = hasta;
+        pagina = 0;
+        cargarPagina();
+    }
 
-        // la red va en otro hilo para que la ventana no se congele
-        Task<List<MovimientoNube>> tarea = new Task<>() {
+    @FXML
+    private void paginaAnterior() {
+        pagina--;
+        cargarPagina();
+    }
+
+    @FXML
+    private void paginaSiguiente() {
+        pagina++;
+        cargarPagina();
+    }
+
+    /** GET de una sola página; la red va en otro hilo para que la ventana no se congele. */
+    private void cargarPagina() {
+        LocalDate desde = desdeConsultado;
+        LocalDate hasta = hastaConsultado;
+        int offset = pagina * POR_PAGINA;
+        Task<RespaldoNube.PaginaNube> tarea = new Task<>() {
             @Override
-            protected List<MovimientoNube> call() {
-                return new RespaldoNube(SupabaseCliente.desdeEntorno()).traerRango(usuario, desde, hasta);
+            protected RespaldoNube.PaginaNube call() {
+                return new RespaldoNube(SupabaseCliente.desdeEntorno())
+                        .traerPagina(usuario, desde, hasta, offset, POR_PAGINA);
             }
         };
-        btnConsultar.setDisable(true);
+        bloquear(true);
         lblResumen.setText("Consultando Supabase...");
-        tarea.setOnSucceeded(e -> {
-            btnConsultar.setDisable(false);
-            mostrar(tarea.getValue(), desde, hasta);
-        });
+        tarea.setOnSucceeded(e -> mostrar(tarea.getValue(), desde, hasta, offset));
         tarea.setOnFailed(e -> {
-            btnConsultar.setDisable(false);
+            bloquear(false);
             lblResumen.setText("");
             AvisosNube.mostrarError(tarea.getException());
         });
@@ -104,8 +136,16 @@ public class RespaldoController {
         hilo.start();
     }
 
-    private void mostrar(List<MovimientoNube> filas, LocalDate desde, LocalDate hasta) {
+    private void bloquear(boolean si) {
+        btnConsultar.setDisable(si);
+        btnAnterior.setDisable(si);
+        btnSiguiente.setDisable(si);
+    }
+
+    private void mostrar(RespaldoNube.PaginaNube respuesta, LocalDate desde, LocalDate hasta, int offset) {
+        List<MovimientoNube> filas = respuesta.filas();
         tblRespaldo.setItems(FXCollections.observableArrayList(filas));
+        tblRespaldo.scrollTo(0);
 
         BigDecimal gastos = BigDecimal.ZERO;
         BigDecimal ingresos = BigDecimal.ZERO;
@@ -116,10 +156,20 @@ public class RespaldoController {
                 ingresos = ingresos.add(m.monto());
             }
         }
-        lblResumen.setText(filas.size() + " movimientos del " + desde.format(FORMATO_FECHA)
-                + " al " + hasta.format(FORMATO_FECHA)
-                + "   ·   Gastos: C$ " + gastos.setScale(2, RoundingMode.HALF_UP).toPlainString()
-                + "   ·   Ingresos: C$ " + ingresos.setScale(2, RoundingMode.HALF_UP).toPlainString());
+        long total = respuesta.total() < 0 ? filas.size() : respuesta.total();
+        int paginas = (int) Math.max(1, (total + POR_PAGINA - 1) / POR_PAGINA);
+        String texto = total + " movimientos en Supabase del " + desde.format(FORMATO_FECHA)
+                + " al " + hasta.format(FORMATO_FECHA);
+        if (!filas.isEmpty()) {
+            texto += "   ·   se ven del " + (offset + 1) + " al " + (offset + filas.size())
+                    + "   ·   en esta página: gastos C$ " + gastos.setScale(2, RoundingMode.HALF_UP).toPlainString()
+                    + ", ingresos C$ " + ingresos.setScale(2, RoundingMode.HALF_UP).toPlainString();
+        }
+        lblResumen.setText(texto);
+        lblPagina.setText("Página " + (pagina + 1) + " de " + paginas);
+        btnConsultar.setDisable(false);
+        btnAnterior.setDisable(pagina == 0);
+        btnSiguiente.setDisable(pagina >= paginas - 1);
     }
 
     private static <T> TableCell<MovimientoNube, T> celdaConFormato(Function<T, String> formato) {

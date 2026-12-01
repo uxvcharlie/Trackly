@@ -124,7 +124,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 		</groupFooter>
 	</group>
 	<background splitType="Stretch"/>
-	<title height="230" splitType="Stretch">
+	<title height="250" splitType="Stretch">
 		<element kind="staticText" uuid="327c389b-a9e5-4e4a-9382-bf100ebd1ef6" x="0" y="0" width="250" height="32" forecolor="#8A3D3D" fontSize="22.0" bold="true">
 			<text><![CDATA[Trackly]]></text>
 		</element>
@@ -143,7 +143,10 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 		<element kind="line" uuid="06bb780f-97e0-48a4-96b0-3560956b75ac" x="0" y="52" width="555" height="1" forecolor="#8A3D3D">
 			<pen lineWidth="1.5"/>
 		</element>
-		<element kind="frame" uuid="0017b929-ff03-46bd-9dee-9a2fccc36720" x="0" y="62" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
+		<element kind="staticText" uuid="24bd2835-0a51-43d0-ab26-38eb639fccbd" x="0" y="58" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
+			<text><![CDATA[1. Resumen del mes]]></text>
+		</element>
+		<element kind="frame" uuid="0017b929-ff03-46bd-9dee-9a2fccc36720" x="0" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
 			<element kind="staticText" uuid="7d5d3540-9631-462d-accc-d7516c9f8e79" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
 				<text><![CDATA[Presupuesto del mes]]></text>
 			</element>
@@ -151,7 +154,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				<expression><![CDATA[$P{PRESUPUESTO} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PRESUPUESTO})]]></expression>
 			</element>
 		</element>
-		<element kind="frame" uuid="969e3aae-39c4-48e1-b99a-d6801d7faa6a" x="141" y="62" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
+		<element kind="frame" uuid="969e3aae-39c4-48e1-b99a-d6801d7faa6a" x="141" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
 			<element kind="staticText" uuid="694e3b65-4db8-437b-a3fb-e2ac31d95a6b" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
 				<text><![CDATA[Gastado]]></text>
 			</element>
@@ -159,7 +162,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
 			</element>
 		</element>
-		<element kind="frame" uuid="ef25ff85-63d1-4fc0-93b0-d71a1abb4299" x="282" y="62" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
+		<element kind="frame" uuid="ef25ff85-63d1-4fc0-93b0-d71a1abb4299" x="282" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
 			<element kind="staticText" uuid="2c636d73-07b3-4b40-8c6b-a079c8d64c1a" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
 				<text><![CDATA[Ingresos]]></text>
 			</element>
@@ -167,7 +170,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
 			</element>
 		</element>
-		<element kind="frame" uuid="c51d00a4-2652-42cf-b66c-30ab5e96c6f6" x="423" y="62" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
+		<element kind="frame" uuid="c51d00a4-2652-42cf-b66c-30ab5e96c6f6" x="423" y="82" width="132" height="46" mode="Opaque" backcolor="#F3EEE6">
 			<element kind="staticText" uuid="f3e65e7b-9187-417e-977b-031e30d71883" x="8" y="6" width="118" height="12" forecolor="#6B655C" fontSize="8.0">
 				<text><![CDATA[Pagos pendientes]]></text>
 			</element>
@@ -175,7 +178,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				<expression><![CDATA[$P{PENDIENTES} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PENDIENTES})]]></expression>
 			</element>
 		</element>
-		<element kind="frame" uuid="3ea6cb22-4810-46d0-a8a6-b60338923ae1" x="0" y="116" width="273" height="62" mode="Opaque" backcolor="#8A3D3D">
+		<element kind="frame" uuid="3ea6cb22-4810-46d0-a8a6-b60338923ae1" x="0" y="136" width="273" height="62" mode="Opaque" backcolor="#8A3D3D">
 			<element kind="staticText" uuid="6b848b52-4426-4369-871a-eb909e3789af" x="10" y="7" width="255" height="12" forecolor="#F3E3DC" fontSize="8.0">
 				<text><![CDATA[Disponible  (presupuesto + ingresos - gastado - pendientes)]]></text>
 			</element>
@@ -186,7 +189,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				<expression><![CDATA[$P{DISPONIBLE} != null && $P{DISPONIBLE}.signum() < 0 ? "Ya se pasó del presupuesto." : "Lo que queda para el resto del mes."]]></expression>
 			</element>
 		</element>
-		<element kind="frame" uuid="179f57dd-abc1-4f17-ba48-6c1ef7bc4b9d" x="282" y="116" width="273" height="62" mode="Opaque" backcolor="#F3EEE6">
+		<element kind="frame" uuid="179f57dd-abc1-4f17-ba48-6c1ef7bc4b9d" x="282" y="136" width="273" height="62" mode="Opaque" backcolor="#F3EEE6">
 			<element kind="staticText" uuid="88ac9732-c1b2-4ccc-a7b9-da7130143eb7" x="10" y="7" width="255" height="12" forecolor="#6B655C" fontSize="8.0">
 				<text><![CDATA[Al final del mes (proyección)]]></text>
 			</element>
@@ -199,14 +202,21 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 		+ "; faltan " + $P{DIAS_QUE_FALTAN} + ". Se gastaría C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PROYECCION}) + "."]]></expression>
 			</element>
 		</element>
-		<element kind="staticText" uuid="9ef5ed66-710a-411e-8d3c-47762ea43744" x="0" y="194" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
-			<text><![CDATA[Movimientos del mes por categoría]]></text>
+		<element kind="staticText" uuid="9ef5ed66-710a-411e-8d3c-47762ea43744" x="0" y="214" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
+			<text><![CDATA[2. Movimientos del mes, agrupados por categoría]]></text>
 		</element>
-		<element kind="textField" uuid="7e5a5bb7-7d60-4ba1-8c62-b93e6ef36e4c" x="0" y="212" width="555" height="14" forecolor="#6B655C" fontSize="8.5">
+		<element kind="textField" uuid="7e5a5bb7-7d60-4ba1-8c62-b93e6ef36e4c" x="0" y="232" width="555" height="14" forecolor="#6B655C" fontSize="8.5">
 			<printWhenExpression><![CDATA[$F{categoria} == null]]></printWhenExpression>
 			<expression><![CDATA["No hay movimientos registrados en este mes."]]></expression>
 		</element>
 	</title>
+	<pageHeader height="24" splitType="Stretch">
+		<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+		<element kind="textField" uuid="7a2d1c9e-ef36-47ce-a998-ab3c44b18c69" x="0" y="2" width="555" height="14" forecolor="#6B655C" fontSize="8.0">
+			<expression><![CDATA["Trackly  ·  Reporte mensual de " + new java.text.SimpleDateFormat("MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-NI")).format($P{DESDE}) + "  ·  " + $P{USUARIO}]]></expression>
+		</element>
+		<element kind="line" uuid="0b388e60-afed-41bf-a335-6691ec2e7379" x="0" y="19" width="555" height="1" forecolor="#8A3D3D"/>
+	</pageHeader>
 	<columnHeader height="20" splitType="Stretch">
 		<printWhenExpression><![CDATA[$F{categoria} != null]]></printWhenExpression>
 		<element kind="staticText" uuid="74f2e6fc-588d-4a41-8e39-6c370cc6ff8c" x="6" y="3" width="60" height="14" forecolor="#6B655C" fontSize="8.0" bold="true">
@@ -263,7 +273,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
 		</element>
 	</pageFooter>
-	<summary height="420" splitType="Stretch">
+	<summary height="650" splitType="Stretch">
 		<element kind="frame" removeLineWhenBlank="true" uuid="45726615-16e1-42e5-905d-8f52b632a51e" x="305" y="8" width="250" height="52">
 			<printWhenExpression><![CDATA[$F{categoria} != null]]></printWhenExpression>
 			<element kind="line" uuid="43320652-f370-43b5-b4fa-de92e6b41d5c" x="0" y="0" width="250" height="1" forecolor="#1F1D1C"/>
@@ -288,7 +298,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 		</element>
 		<element kind="staticText" uuid="01c0c579-686d-4815-9088-c9f37bbecaab" removeLineWhenBlank="true" x="0" y="74" width="270" height="16" forecolor="#1F1D1C" fontSize="11.0" bold="true">
 			<printWhenExpression><![CDATA[$V{totalGastos}.signum() > 0]]></printWhenExpression>
-			<text><![CDATA[Gastos por categoría]]></text>
+			<text><![CDATA[3. Gastos por categoría]]></text>
 		</element>
 		<element kind="staticText" uuid="67d47fcd-a435-4f7b-9474-721977268273" removeLineWhenBlank="true" x="285" y="74" width="270" height="16" forecolor="#1F1D1C" fontSize="11.0" bold="true">
 			<printWhenExpression><![CDATA[$V{totalGastos}.signum() > 0]]></printWhenExpression>
@@ -383,6 +393,21 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			</parameter>
 			<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 			<expression><![CDATA[$P{SUB_HORARIO}]]></expression>
+		</element>
+		<element kind="staticText" uuid="28f6335b-60ac-485b-b951-8c94ea880b03" positionType="Float" x="0" y="418" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
+			<text><![CDATA[6. Cómo leer este reporte]]></text>
+		</element>
+		<element kind="staticText" uuid="baec3fd8-ad1d-4df4-ae42-4f7a2af10024" positionType="Float" x="0" y="438" width="555" height="200" forecolor="#3A3633" fontSize="8.5">
+			<paragraph lineSpacing="1_1_2" spacingAfter="2"/>
+			<text><![CDATA[• Presupuesto del mes: el monto que el usuario se puso como límite para gastar este mes.
+• Gastado: la suma de todos los gastos registrados en Finanzas entre el primer y el último día del mes.
+• Ingresos: la suma de los ingresos del mes (salario, ventas, regalos). Se suman a lo que hay para gastar.
+• Pagos pendientes: recordatorios de pago que todavía no se marcaron como pagados y vencen hasta fin de mes (incluye los atrasados).
+• Disponible = presupuesto + ingresos - gastado - pagos pendientes. Es lo que queda libre para el resto del mes; si sale negativo, ya se gastó más de lo que había.
+• Proyección: cuánto se habrá gastado al terminar el mes si se sigue igual. Se calcula con el promedio de lo que cuesta cada día de clase (gasto en días de clase / días con ese gasto) por los días de clase que faltan, más lo gastado y lo pendiente. "Al final del mes" es presupuesto + ingresos - proyección.
+• Subtotal por categoría: lo gastado y lo ingresado en cada categoría, debajo de su grupo de movimientos.
+• Balance del mes = total de ingresos - total de gastos de los movimientos listados.
+• Recordatorios y pagos (sección 4) y Horario (sección 5) muestran lo agendado y cuánto se gastó en cada clase.]]></text>
 		</element>
 	</summary>
 </jasperReport>

@@ -18,6 +18,7 @@
 
     <center>
         <TableView fx:id="tblRecordatorios">
+            <placeholder><Label text="No hay recordatorios pendientes. Creá uno con el formulario." /></placeholder>
             <columns>
                 <TableColumn fx:id="colFecha" text="Fecha" />
                 <TableColumn fx:id="colHora" text="Hora" />
@@ -46,7 +47,9 @@
             <Label text="Hora" />
             <TextField fx:id="txtHora" promptText="Ej: 7:30 o 19:00" />
 
-            <CheckBox fx:id="chkPago" text="Es un pago" />
+            <CheckBox fx:id="chkPago" text="Es un pago">
+                <tooltip><Tooltip text="Un pago lleva monto y categoría, y cuenta como pendiente en Inicio"/></tooltip>
+            </CheckBox>
 
             <Label text="Monto (C$)" />
             <TextField fx:id="txtMonto" promptText="0.00" />
@@ -57,14 +60,25 @@
             <CheckBox fx:id="chkMensual" text="Se repite cada mes" />
 
             <HBox spacing="8.0">
-                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo" />
-                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar" />
-                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar" />
+                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo">
+                    <tooltip><Tooltip text="Limpia el formulario para un recordatorio nuevo"/></tooltip>
+                </Button>
+                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar">
+                    <tooltip><Tooltip text="Guarda el recordatorio (Enter)"/></tooltip>
+                </Button>
+                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar">
+                    <tooltip><Tooltip text="Borra el recordatorio seleccionado"/></tooltip>
+                </Button>
             </HBox>
             <HBox spacing="8.0">
-                <Button fx:id="btnHecho" onAction="#marcarHecho" text="Marcar hecho" />
-                <Button fx:id="btnPagar" onAction="#pagar" text="Pagar" />
+                <Button fx:id="btnHecho" onAction="#marcarHecho" text="Marcar hecho">
+                    <tooltip><Tooltip text="Marca como hecho un recordatorio que no es pago"/></tooltip>
+                </Button>
+                <Button fx:id="btnPagar" onAction="#pagar" text="Pagar">
+                    <tooltip><Tooltip text="Registra el gasto en Finanzas y, si es mensual, crea el del próximo mes"/></tooltip>
+                </Button>
             </HBox>
+            <Label fx:id="lblMensaje" wrapText="true" />
         </VBox>
     </right>
 </BorderPane>

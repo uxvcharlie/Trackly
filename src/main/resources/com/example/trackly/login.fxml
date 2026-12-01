@@ -18,6 +18,7 @@
 
         <TextField fx:id="txtCorreo" promptText="Correo"/>
         <PasswordField fx:id="txtClave" onAction="#accion" promptText="Clave"/>
+        <Label fx:id="lblAyudaClave" style="-fx-text-fill: #a39d90; -fx-font-size: 12px;" text="Mínimo 8 caracteres, con letras y números." wrapText="true"/>
 
         <Label fx:id="lblMensaje" styleClass="mensaje" wrapText="true"/>
         <Button fx:id="btnAccion" defaultButton="true" maxWidth="Infinity" onAction="#accion" text="Entrar"/>

@@ -38,6 +38,8 @@ public class HorarioController {
     @FXML private TextField txtHoraFin;
     @FXML private TextField txtMateria;
     @FXML private TextField txtAula;
+    @FXML private Button btnBorrar;
+    @FXML private Label lblMensaje;
 
     private static final Locale ES = Locale.of("es", "NI");
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -64,11 +66,16 @@ public class HorarioController {
         colGastado.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().gastado().toPlainString()));
 
+        colMateria.setCellFactory(Celdas.conTooltip());
+        colAula.setCellFactory(Celdas.conTooltip());
+
         tblClases.getSelectionModel().selectedItemProperty().addListener((obs, vieja, nueva) -> {
             if (nueva != null) {
                 cargarEnFormulario(nueva);
+                lblMensaje.setText("");
             }
         });
+        btnBorrar.disableProperty().bind(tblClases.getSelectionModel().selectedItemProperty().isNull());
     }
 
     private void cargarCombos() {
@@ -189,8 +196,10 @@ public class HorarioController {
             } else {
                 ClaseDAO.actualizar(seleccionada.id(), idUsuario(), dia.getValue(), inicio, fin, materia, aulaFinal);
             }
+            boolean eraNueva = seleccionada == null;
             cargarClases();
             nuevo();
+            exito(eraNueva ? "Clase guardada." : "Cambios guardados.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo guardar la clase.");
             e.printStackTrace();
@@ -214,6 +223,7 @@ public class HorarioController {
             ClaseDAO.borrar(seleccionada.id(), idUsuario());
             cargarClases();
             nuevo();
+            exito("Clase borrada.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo borrar la clase.");
             e.printStackTrace();
@@ -239,6 +249,11 @@ public class HorarioController {
     private static String nombreDia(DayOfWeek dia) {
         String nombre = dia.getDisplayName(TextStyle.FULL, ES);
         return nombre.substring(0, 1).toUpperCase(ES) + nombre.substring(1);
+    }
+
+    private void exito(String texto) {
+        lblMensaje.getStyleClass().setAll("label", "exito");
+        lblMensaje.setText(texto);
     }
 
     private void mostrarAviso(String mensaje) {

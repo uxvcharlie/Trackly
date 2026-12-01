@@ -59,6 +59,10 @@ public class RecordatoriosController {
     private Button btnHecho;
     @FXML
     private Button btnPagar;
+    @FXML
+    private Button btnBorrar;
+    @FXML
+    private Label lblMensaje;
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -91,11 +95,16 @@ public class RecordatoriosController {
         colEstado.setCellValueFactory(c ->
                 new SimpleStringProperty(estado(c.getValue())));
 
+        colTitulo.setCellFactory(Celdas.conTooltip());
+        colCategoria.setCellFactory(Celdas.conTooltip());
+
         tblRecordatorios.getSelectionModel().selectedItemProperty().addListener((obs, viejo, nuevo) -> {
             if (nuevo != null) {
                 cargarEnFormulario(nuevo);
+                lblMensaje.setText("");
             }
         });
+        btnBorrar.disableProperty().bind(tblRecordatorios.getSelectionModel().selectedItemProperty().isNull());
     }
 
     private void cargarCategorias() {
@@ -103,6 +112,8 @@ public class RecordatoriosController {
     }
 
     private void configurarFormulario() {
+        dpFecha.setConverter(new javafx.util.converter.LocalDateStringConverter(FORMATO_FECHA, FORMATO_FECHA));
+        dpFecha.setPromptText("dd/mm/aaaa");
         chkPago.selectedProperty().addListener((obs, viejo, nuevo) -> activarCamposPago(nuevo));
     }
 
@@ -230,8 +241,10 @@ public class RecordatoriosController {
                 RecordatorioDAO.actualizar(seleccionado.getId(), idUsuario(), titulo, fechaHora,
                         monto, categoria, mensual);
             }
+            boolean eraNuevo = seleccionado == null;
             cargarRecordatorios();
             nuevo();
+            exito(eraNuevo ? "Recordatorio guardado." : "Cambios guardados.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo guardar el recordatorio.");
             e.printStackTrace();
@@ -251,6 +264,7 @@ public class RecordatoriosController {
             RecordatorioDAO.borrar(seleccionado.getId(), idUsuario());
             cargarRecordatorios();
             nuevo();
+            exito("Recordatorio borrado.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo borrar el recordatorio.");
             e.printStackTrace();
@@ -267,6 +281,7 @@ public class RecordatoriosController {
             RecordatorioDAO.marcarHecho(seleccionado.getId(), idUsuario());
             cargarRecordatorios();
             nuevo();
+            exito("Marcado como hecho.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo marcar como hecho.");
             e.printStackTrace();
@@ -381,6 +396,11 @@ public class RecordatoriosController {
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.YES, ButtonType.NO);
         alerta.setHeaderText(null);
         return alerta.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+    }
+
+    private void exito(String texto) {
+        lblMensaje.getStyleClass().setAll("label", "exito");
+        lblMensaje.setText(texto);
     }
 
     private void mostrarAviso(String mensaje) {
