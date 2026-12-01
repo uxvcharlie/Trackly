@@ -9,6 +9,7 @@ import com.google.gson.reflect.TypeToken;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.List;
 public class RespaldoNube {
 
     private static final String TABLA = "respaldo_movimientos";
+    private static final int PAGINA = 1000;   // el máximo de filas que Supabase devuelve por consulta
 
     private final SupabaseCliente cliente;
     // serializeNulls: si una nota es null igual manda "nota": null, porque PostgREST
@@ -45,12 +47,29 @@ public class RespaldoNube {
 
     // GET: trae lo respaldado de ese usuario y ese mes, ordenado por fecha
     public List<MovimientoNube> traer(Usuario usuario, YearMonth mes) {
-        String filtros = "correo=eq." + URLEncoder.encode(usuario.getCorreo(), StandardCharsets.UTF_8)
-                + "&mes=eq." + mes
-                + "&select=id_local,correo,mes,fecha,tipo,categoria,monto,nota"
-                + "&order=fecha.asc";
-        String json = cliente.get(TABLA, filtros);
-        List<MovimientoNube> filas = gson.fromJson(json, new TypeToken<List<MovimientoNube>>() { }.getType());
-        return filas == null ? List.of() : filas;
+        return traerRango(usuario, mes.atDay(1), mes.atEndOfMonth());
+    }
+
+    // GET: trae lo respaldado entre dos fechas (las dos incluidas), ordenado por fecha.
+    // Supabase devuelve como mucho 1000 filas por consulta, así que se pide por páginas
+    // (limit + offset) hasta que una página venga vacía.
+    public List<MovimientoNube> traerRango(Usuario usuario, LocalDate desde, LocalDate hasta) {
+        List<MovimientoNube> todas = new ArrayList<>();
+        int offset = 0;
+        while (true) {
+            String filtros = "correo=eq." + URLEncoder.encode(usuario.getCorreo(), StandardCharsets.UTF_8)
+                    + "&fecha=gte." + desde          // fecha >= desde
+                    + "&fecha=lte." + hasta          // fecha <= hasta
+                    + "&select=id_local,correo,mes,fecha,tipo,categoria,monto,nota"
+                    + "&order=fecha.asc,id_local.asc"
+                    + "&limit=" + PAGINA + "&offset=" + offset;
+            List<MovimientoNube> pagina = gson.fromJson(cliente.get(TABLA, filtros),
+                    new TypeToken<List<MovimientoNube>>() { }.getType());
+            if (pagina == null || pagina.isEmpty()) {
+                return todas;
+            }
+            todas.addAll(pagina);
+            offset += pagina.size();
+        }
     }
 }

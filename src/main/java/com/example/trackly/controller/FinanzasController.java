@@ -1,5 +1,6 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.TracklyApplication;
 import com.example.trackly.dao.MovimientoDAO;
 import com.example.trackly.database.Sesion;
 import com.example.trackly.model.Categoria;
@@ -8,18 +9,20 @@ import com.example.trackly.model.Movimiento;
 import com.example.trackly.model.TipoMovimiento;
 import com.example.trackly.model.Usuario;
 import com.example.trackly.servicio.ResumenMes;
-import com.example.trackly.servicio.web.MovimientoNube;
 import com.example.trackly.servicio.web.RespaldoNube;
 import com.example.trackly.servicio.web.SupabaseCliente;
-import com.example.trackly.servicio.web.SupabaseException;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -328,89 +331,36 @@ public class FinanzasController {
         });
         tarea.setOnFailed(e -> {
             bloquearBotonesNube(false);
-            mostrarErrorNube(tarea.getException());
+            AvisosNube.mostrarError(tarea.getException());
         });
         bloquearBotonesNube(true);
         new Thread(tarea, "respaldo-nube").start();
     }
 
+    /** Abre la ventana "Consultar respaldo" (respaldo.fxml) con el mes filtrado como rango inicial. */
     @FXML
     private void verRespaldo() {
-        Usuario usuario = Sesion.getUsuario();
         YearMonth mes = mesParaRespaldo();
-        Task<List<MovimientoNube>> tarea = new Task<>() {
-            @Override
-            protected List<MovimientoNube> call() {
-                return new RespaldoNube(SupabaseCliente.desdeEntorno()).traer(usuario, mes);
-            }
-        };
-        tarea.setOnSucceeded(e -> {
-            bloquearBotonesNube(false);
-            mostrarRespaldo(mes, tarea.getValue());
-        });
-        tarea.setOnFailed(e -> {
-            bloquearBotonesNube(false);
-            mostrarErrorNube(tarea.getException());
-        });
-        bloquearBotonesNube(true);
-        new Thread(tarea, "ver-respaldo").start();
+        try {
+            FXMLLoader loader = new FXMLLoader(TracklyApplication.class.getResource("respaldo.fxml"));
+            Scene escena = new Scene(loader.load());
+            escena.getStylesheets().add(TracklyApplication.class.getResource("trackly.css").toExternalForm());
+            Stage ventana = new Stage();
+            ventana.initOwner(btnVerRespaldo.getScene().getWindow());
+            ventana.setTitle("Trackly - Consultar respaldo");
+            ventana.setScene(escena);
+            RespaldoController controlador = loader.getController();
+            ventana.show();
+            controlador.iniciar(Sesion.getUsuario(), mes.atDay(1), mes.atEndOfMonth());
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostrarAviso("No se pudo abrir la ventana del respaldo.");
+        }
     }
 
     private void bloquearBotonesNube(boolean bloquear) {
         btnRespaldar.setDisable(bloquear);
         btnVerRespaldo.setDisable(bloquear);
-    }
-
-    private void mostrarRespaldo(YearMonth mes, List<MovimientoNube> filas) {
-        TableView<MovimientoNube> tabla = new TableView<>(FXCollections.observableArrayList(filas));
-        tabla.setPlaceholder(new Label("No hay nada respaldado de este mes."));
-        tabla.getColumns().add(columnaNube("Fecha", 90, m ->
-                LocalDate.parse(m.fecha()).format(FORMATO_FECHA)));
-        tabla.getColumns().add(columnaNube("Tipo", 70, m -> "GASTO".equals(m.tipo()) ? "Gasto" : "Ingreso"));
-        tabla.getColumns().add(columnaNube("Categoría", 110, MovimientoNube::categoria));
-        tabla.getColumns().add(columnaNube("Monto (C$)", 90, m -> m.monto().toPlainString()));
-        tabla.getColumns().add(columnaNube("Nota", 180, m -> m.nota() == null ? "" : m.nota()));
-        tabla.setPrefSize(560, 360);
-
-        Dialog<Void> dialogo = new Dialog<>();
-        dialogo.setTitle("Respaldo en la nube");
-        dialogo.setHeaderText("Lo que hay en Supabase de " + mes.format(FORMATO_MES) + " (" + filas.size() + ")");
-        dialogo.getDialogPane().setContent(tabla);
-        dialogo.getDialogPane().getButtonTypes().add(new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE));
-        dialogo.showAndWait();
-    }
-
-    private TableColumn<MovimientoNube, String> columnaNube(String titulo, double ancho,
-                                                           Function<MovimientoNube, String> valor) {
-        TableColumn<MovimientoNube, String> columna = new TableColumn<>(titulo);
-        columna.setPrefWidth(ancho);
-        columna.setCellValueFactory(c -> new SimpleStringProperty(valor.apply(c.getValue())));
-        return columna;
-    }
-
-    // traduce el error a algo que el usuario entienda
-    private void mostrarErrorNube(Throwable error) {
-        String texto;
-        if (error instanceof SupabaseException se) {
-            texto = switch (se.getCodigo()) {
-                case SupabaseException.SIN_CONFIGURAR ->
-                        "Falta configurar Supabase: poné SUPABASE_URL y SUPABASE_KEY en el archivo .env del proyecto.";
-                case SupabaseException.SIN_CONEXION ->
-                        "No se pudo conectar con Supabase. Revisá el internet o la SUPABASE_URL.";
-                case 401 -> "Supabase rechazó la key (código 401). Revisá SUPABASE_KEY.";
-                case 404 -> "No existe la tabla en Supabase (código 404). Corré supabase/respaldo.sql.";
-                default -> "Supabase respondió con el código " + se.getCodigo() + ".";
-            };
-        } else {
-            texto = "No se pudo completar el respaldo.";
-        }
-        if (error != null) {
-            error.printStackTrace();
-        }
-        Alert alerta = new Alert(Alert.AlertType.ERROR, texto);
-        alerta.setTitle("Respaldo en la nube");
-        alerta.setHeaderText(null);
-        alerta.showAndWait();
     }
 
     private void mostrarInfo(String titulo, String mensaje) {
