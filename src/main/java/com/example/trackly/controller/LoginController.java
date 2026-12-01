@@ -20,6 +20,7 @@ public class LoginController {
     @FXML private TextField txtPresupuesto;
     @FXML private Label lblTitulo;
     @FXML private Label lblMensaje;
+    @FXML private Label lblAyudaClave;
     @FXML private Button btnAccion;
     @FXML private Hyperlink lnkCambiar;
     @FXML private javafx.scene.layout.VBox cajaRegistro;
@@ -41,6 +42,8 @@ public class LoginController {
     private void actualizarModo() {
         cajaRegistro.setVisible(modoRegistro);
         cajaRegistro.setManaged(modoRegistro);
+        lblAyudaClave.setVisible(modoRegistro);   // la regla de la clave solo se muestra al crear cuenta
+        lblAyudaClave.setManaged(modoRegistro);
         lblTitulo.setText(modoRegistro ? "Crear cuenta" : "Iniciar sesión");
         btnAccion.setText(modoRegistro ? "Registrarme" : "Entrar");
         lnkCambiar.setText(modoRegistro ? "Ya tengo cuenta" : "No tengo cuenta, crear una");
@@ -55,8 +58,14 @@ public class LoginController {
             error("Escribí un correo válido.");
             return;
         }
-        if (clave.length() < 6) {
-            error("La clave debe tener al menos 6 caracteres.");
+        if (clave.isEmpty()) {
+            error("Escribí tu clave.");
+            return;
+        }
+        // Al crear la cuenta la clave tiene que ser alfanumérica: letras y números, mínimo 8.
+        // (Al entrar no se revisa, para que las cuentas viejas sigan funcionando.)
+        if (modoRegistro && !claveSegura(clave)) {
+            error("La clave debe tener al menos 8 caracteres, con letras y números.");
             return;
         }
 
@@ -125,6 +134,11 @@ public class LoginController {
         Thread hilo = new Thread(tarea);
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    /** Al menos una letra, al menos un número y 8 caracteres o más. */
+    static boolean claveSegura(String clave) {
+        return clave.matches("^(?=.*[A-Za-z])(?=.*\\d).{8,}$");
     }
 
     private void error(String texto) {

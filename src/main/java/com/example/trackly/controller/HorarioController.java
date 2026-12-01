@@ -34,10 +34,12 @@ public class HorarioController {
     @FXML private TableColumn<ClaseConGasto, String> colGastado;
 
     @FXML private ComboBox<DayOfWeek> cmbDia;
-    @FXML private TextField txtHoraInicio;
-    @FXML private TextField txtHoraFin;
+    @FXML private HoraController horaInicioController;   // fx:id="horaInicio" + "Controller"
+    @FXML private HoraController horaFinController;
     @FXML private TextField txtMateria;
     @FXML private TextField txtAula;
+    @FXML private Button btnBorrar;
+    @FXML private Label lblMensaje;
 
     private static final Locale ES = Locale.of("es", "NI");
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -64,11 +66,16 @@ public class HorarioController {
         colGastado.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().gastado().toPlainString()));
 
+        colMateria.setCellFactory(Celdas.conTooltip());
+        colAula.setCellFactory(Celdas.conTooltip());
+
         tblClases.getSelectionModel().selectedItemProperty().addListener((obs, vieja, nueva) -> {
             if (nueva != null) {
                 cargarEnFormulario(nueva);
+                lblMensaje.setText("");
             }
         });
+        btnBorrar.disableProperty().bind(tblClases.getSelectionModel().selectedItemProperty().isNull());
     }
 
     private void cargarCombos() {
@@ -125,8 +132,8 @@ public class HorarioController {
     private void cargarEnFormulario(ClaseConGasto c) {
         seleccionada = c;
         cmbDia.setValue(DayOfWeek.of(c.dia()));
-        txtHoraInicio.setText(c.horaInicio().format(FORMATO_HORA));
-        txtHoraFin.setText(c.horaFin().format(FORMATO_HORA));
+        horaInicioController.setHora(c.horaInicio());
+        horaFinController.setHora(c.horaFin());
         txtMateria.setText(c.materia());
         txtAula.setText(c.aula() == null ? "" : c.aula());
     }
@@ -141,8 +148,8 @@ public class HorarioController {
         seleccionada = null;
         tblClases.getSelectionModel().clearSelection();
         cmbDia.setValue(null);
-        txtHoraInicio.clear();
-        txtHoraFin.clear();
+        horaInicioController.limpiar();
+        horaFinController.limpiar();
         txtMateria.clear();
         txtAula.clear();
     }
@@ -150,8 +157,8 @@ public class HorarioController {
     @FXML
     private void guardar() {
         DayOfWeek dia = cmbDia.getValue();
-        LocalTime inicio = leerHora(txtHoraInicio);
-        LocalTime fin = leerHora(txtHoraFin);
+        LocalTime inicio = horaInicioController.getHora();   // cada campo valida y marca lo suyo
+        LocalTime fin = horaFinController.getHora();
         String materia = txtMateria.getText().trim();
         String aula = txtAula.getText().trim();
 
@@ -160,11 +167,10 @@ public class HorarioController {
             return;
         }
         if (inicio == null || fin == null) {
-            mostrarAviso("Escribí las horas como 08:00 o 13:30.");
-            return;
+            return;   // los campos de hora ya muestran qué está mal
         }
         if (!fin.isAfter(inicio)) {
-            mostrarAviso("La hora de fin tiene que ser después de la de inicio.");
+            horaFinController.avisar("Tiene que ser después de la hora de inicio.");
             return;
         }
         if (materia.length() > 80) {
@@ -189,8 +195,10 @@ public class HorarioController {
             } else {
                 ClaseDAO.actualizar(seleccionada.id(), idUsuario(), dia.getValue(), inicio, fin, materia, aulaFinal);
             }
+            boolean eraNueva = seleccionada == null;
             cargarClases();
             nuevo();
+            exito(eraNueva ? "Clase guardada." : "Cambios guardados.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo guardar la clase.");
             e.printStackTrace();
@@ -214,6 +222,7 @@ public class HorarioController {
             ClaseDAO.borrar(seleccionada.id(), idUsuario());
             cargarClases();
             nuevo();
+            exito("Clase borrada.");
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo borrar la clase.");
             e.printStackTrace();
@@ -224,21 +233,14 @@ public class HorarioController {
         return Sesion.getUsuario().getId();
     }
 
-    private LocalTime leerHora(TextField campo) {
-        String texto = campo.getText().trim();
-        if (texto.length() == 4 && texto.charAt(1) == ':') {
-            texto = "0" + texto;   // acepta 8:00 además de 08:00
-        }
-        try {
-            return LocalTime.parse(texto, FORMATO_HORA);
-        } catch (DateTimeParseException e) {
-            return null;
-        }
-    }
-
     private static String nombreDia(DayOfWeek dia) {
         String nombre = dia.getDisplayName(TextStyle.FULL, ES);
         return nombre.substring(0, 1).toUpperCase(ES) + nombre.substring(1);
+    }
+
+    private void exito(String texto) {
+        lblMensaje.getStyleClass().setAll("label", "exito");
+        lblMensaje.setText(texto);
     }
 
     private void mostrarAviso(String mensaje) {

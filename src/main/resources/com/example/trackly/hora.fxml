@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Campo de hora reutilizable (formato 24 h). Se mete en otra pantalla con <fx:include source="hora.fxml"/>.
+     La validación vive en HoraController: solo números, horas de 00 a 23 y minutos de 00 a 59. -->
+<VBox spacing="4.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.trackly.controller.HoraController">
+    <HBox alignment="CENTER_LEFT" spacing="6.0">
+        <TextField fx:id="txtHoras" prefWidth="58.0" promptText="hh">
+            <tooltip><Tooltip text="Hora de 00 a 23. Flecha arriba o abajo para cambiarla."/></tooltip>
+        </TextField>
+        <Label styleClass="cifra" text=":" />
+        <TextField fx:id="txtMinutos" prefWidth="58.0" promptText="mm">
+            <tooltip><Tooltip text="Minutos de 00 a 59. Flecha arriba o abajo para cambiarlos."/></tooltip>
+        </TextField>
+        <Label styleClass="ayuda" text="(24 h)" />
+    </HBox>
+    <Label fx:id="lblError" managed="false" styleClass="mensaje" visible="false" wrapText="true" />
+</VBox>

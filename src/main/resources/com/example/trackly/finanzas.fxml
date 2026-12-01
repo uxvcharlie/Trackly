@@ -10,22 +10,49 @@
     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <VBox spacing="8.0">
             <BorderPane.margin><Insets bottom="10"/></BorderPane.margin>
-            <Label text="Mes:" />
-            <ComboBox fx:id="cmbFiltroMes" onAction="#filtrar" prefWidth="150.0" promptText="Todos" />
-            <Label text="Categoría:" />
-            <ComboBox fx:id="cmbFiltroCategoria" onAction="#filtrar" prefWidth="150.0" promptText="Todas" />
-            <Button fx:id="btnQuitarFiltros" onAction="#quitarFiltros" text="Quitar filtros" />
-            <Region HBox.hgrow="ALWAYS" />
-            <!-- servicio web: POST sube el mes a Supabase, GET trae lo que hay respaldado -->
-            <Button fx:id="btnRespaldar" onAction="#respaldarEnNube" text="Respaldar en la nube" />
-            <Button fx:id="btnVerRespaldo" onAction="#verRespaldo" text="Ver respaldo" />
-        </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <Label text="Mes:" />
+                <ComboBox fx:id="cmbFiltroMes" onAction="#filtrar" prefWidth="165.0" promptText="Todos" />
+                <Label text="Tipo:" />
+                <ComboBox fx:id="cmbFiltroTipo" onAction="#filtrar" prefWidth="105.0" />
+                <Label text="Categoría:" />
+                <ComboBox fx:id="cmbFiltroCategoria" onAction="#filtrar" prefWidth="125.0" promptText="Todas" />
+                <Label text="Monto:" />
+                <TextField fx:id="txtMontoMin" onAction="#filtrar" prefWidth="75.0" promptText="desde" />
+                <TextField fx:id="txtMontoMax" onAction="#filtrar" prefWidth="75.0" promptText="hasta" />
+                <Button fx:id="btnFiltrar" onAction="#filtrar" text="Filtrar">
+                    <tooltip><Tooltip text="Aplica el rango de monto (también con Enter en las casillas)"/></tooltip>
+                </Button>
+                <Button fx:id="btnQuitarFiltros" onAction="#quitarFiltros" text="Quitar filtros">
+                    <tooltip><Tooltip text="Muestra todos los movimientos, de todos los meses"/></tooltip>
+                </Button>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <!-- totales de TODO lo filtrado (no solo de la página que se ve) -->
+                <HBox fx:id="cajaTotales" alignment="CENTER_LEFT" spacing="26.0">
+                    <VBox><Label styleClass="dato-titulo" text="Movimientos" /><Label fx:id="lblCantidad" styleClass="cifra" /></VBox>
+                    <VBox><Label styleClass="dato-titulo" text="Ingresos" /><Label fx:id="lblIngresos" styleClass="cifra" /></VBox>
+                    <VBox><Label styleClass="dato-titulo" text="Gastos" /><Label fx:id="lblGastos" styleClass="cifra" /></VBox>
+                    <VBox><Label styleClass="dato-titulo" text="Balance" /><Label fx:id="lblBalance" styleClass="cifra" /></VBox>
+                </HBox>
+                <Label fx:id="lblTotales" styleClass="mensaje" wrapText="true" />
+                <Region HBox.hgrow="ALWAYS" />
+                <!-- servicio web: POST sube a Supabase el rango que se elija; Consultar respaldo abre respaldo.fxml (GET) -->
+                <Button fx:id="btnRespaldar" onAction="#respaldarEnNube" text="Respaldar en la nube">
+                    <tooltip><Tooltip text="Sube a Supabase los movimientos entre dos fechas (POST)"/></tooltip>
+                </Button>
+                <Button fx:id="btnVerRespaldo" onAction="#verRespaldo" text="Consultar respaldo">
+                    <tooltip><Tooltip text="Abre lo que hay en Supabase, filtrado por fechas (GET)"/></tooltip>
+                </Button>
+            </HBox>
+        </VBox>
     </top>
 
     <center>
         <TableView fx:id="tblMovimientos">
+            <placeholder><Label text="No hay movimientos con esos filtros." /></placeholder>
             <columns>
                 <TableColumn fx:id="colFecha" prefWidth="90.0" text="Fecha" />
                 <TableColumn fx:id="colTipo" prefWidth="70.0" text="Tipo" />
@@ -39,6 +66,15 @@
             </columnResizePolicy>
         </TableView>
     </center>
+
+    <bottom>
+        <HBox alignment="CENTER" spacing="10.0">
+            <BorderPane.margin><Insets top="8"/></BorderPane.margin>
+            <Button fx:id="btnAnterior" onAction="#paginaAnterior" text="‹ Anterior" />
+            <Label fx:id="lblPagina" />
+            <Button fx:id="btnSiguiente" onAction="#paginaSiguiente" text="Siguiente ›" />
+        </HBox>
+    </bottom>
 
     <right>
         <VBox prefWidth="260.0" spacing="8.0">
@@ -65,9 +101,15 @@
             <TextField fx:id="txtNota" promptText="Ej: pasaje, almuerzo, copias" />
 
             <HBox spacing="8.0">
-                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo" />
-                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar" />
-                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar" />
+                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo">
+                    <tooltip><Tooltip text="Limpia el formulario para un movimiento nuevo"/></tooltip>
+                </Button>
+                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar">
+                    <tooltip><Tooltip text="Guarda el movimiento (Enter)"/></tooltip>
+                </Button>
+                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar">
+                    <tooltip><Tooltip text="Borra el movimiento seleccionado en la tabla"/></tooltip>
+                </Button>
             </HBox>
             <Label fx:id="lblMensaje" wrapText="true" />
         </VBox>

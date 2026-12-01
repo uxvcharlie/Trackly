@@ -38,7 +38,7 @@ ORDER BY cl.dia, cl.hora_inicio]]></query>
 	</group>
 	<title height="44" splitType="Stretch">
 		<element kind="staticText" uuid="f96c129e-cfeb-46bb-a5dc-8cfd443a71ca" x="0" y="0" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
-			<text><![CDATA[Horario de clases]]></text>
+			<text><![CDATA[5. Horario de clases]]></text>
 		</element>
 		<element kind="staticText" uuid="5471b5fe-eb92-483a-bf70-635258d8f81a" x="0" y="18" width="555" height="12" forecolor="#6B655C" fontSize="8.0">
 			<text><![CDATA[Con lo que se gastó este mes en los movimientos ligados a cada clase.]]></text>
@@ -88,11 +88,20 @@ ORDER BY cl.dia, cl.hora_inicio]]></query>
 			<element kind="line" uuid="3d353d17-1aae-48b9-aee4-56b9d1ab586a" x="0" y="17" width="555" height="1" forecolor="#ECE7DE"/>
 		</band>
 	</detail>
-	<summary height="24" splitType="Stretch">
+	<summary height="38" splitType="Stretch">
 		<printWhenExpression><![CDATA[$F{materia} != null]]></printWhenExpression>
-		<element kind="textField" uuid="7c851635-c97e-4fe0-96fd-96f19fca17d1" x="0" y="6" width="555" height="14" forecolor="#1F1D1C" fontSize="9.0" hTextAlign="Right">
-			<expression><![CDATA[$V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " clase a la semana" : " clases a la semana")
-	+ "   ·   Gastado en días de clase: C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalClases})]]></expression>
+		<element kind="line" uuid="eb9f879f-e5e8-4df9-b2fd-5b39ef700559" x="305" y="2" width="250" height="1" forecolor="#D9D3C7"/>
+		<element kind="staticText" uuid="bc06ef8a-3e9f-46f8-bb3b-924b47c862ee" x="305" y="5" width="140" height="14" forecolor="#1F1D1C" fontSize="9.0">
+			<text><![CDATA[Clases a la semana]]></text>
+		</element>
+		<element kind="textField" uuid="29a5d5aa-b656-4afc-a473-f1cff9dc0e0f" x="445" y="5" width="110" height="14" forecolor="#1F1D1C" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA[String.valueOf($V{REPORT_COUNT})]]></expression>
+		</element>
+		<element kind="staticText" uuid="88f8a9eb-b5dc-494d-86d8-150fd1656fb6" x="305" y="19" width="140" height="14" forecolor="#1F1D1C" fontSize="9.0">
+			<text><![CDATA[Gastado en días de clase]]></text>
+		</element>
+		<element kind="textField" uuid="6dd1536a-5418-45ad-b831-225dbc13372b" x="445" y="19" width="110" height="14" forecolor="#1F1D1C" fontSize="9.0" bold="true" hTextAlign="Right">
+			<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalClases})]]></expression>
 		</element>
 	</summary>
 </jasperReport>
