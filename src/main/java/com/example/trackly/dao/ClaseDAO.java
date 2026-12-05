@@ -74,6 +74,9 @@ public class ClaseDAO {
         if (clase == null) {
             throw new IllegalArgumentException("La clase no puede ser nula.");
         }
+        if (clase.getDia() == null) {
+            throw new IllegalArgumentException("El día de la clase debe ir de 1 (lunes) a 7 (domingo).");
+        }
         validarHorario(clase.getDia(), clase.getHoraInicio(), clase.getHoraFin());
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();

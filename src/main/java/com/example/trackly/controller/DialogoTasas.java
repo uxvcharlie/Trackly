@@ -94,7 +94,7 @@ final class DialogoTasas {
     private static BigDecimal leerTasa(TextField campo) {
         try {
             BigDecimal valor = new BigDecimal(campo.getText().trim().replace(",", ""));
-            if (valor.signum() <= 0 || valor.compareTo(Moneda.MAX_TASA) > 0) {
+            if (valor.setScale(4, java.math.RoundingMode.HALF_UP).signum() <= 0 || valor.compareTo(Moneda.MAX_TASA) > 0) {
                 return null;
             }
             return valor;

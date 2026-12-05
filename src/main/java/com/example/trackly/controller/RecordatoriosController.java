@@ -71,6 +71,7 @@ public class RecordatoriosController {
 
     private Recordatorio seleccionado;
     private String montoOriginalMostrado;
+    private BigDecimal tasaDelCampo = Moneda.tasaActual();   // tasa con la que está escrito txtMonto
 
     @FXML
     private void initialize() {
@@ -141,10 +142,14 @@ public class RecordatoriosController {
     /** Se llama al cambiar la moneda o las tasas de cambio desde la barra superior. */
     public void refrescarMoneda() {
         actualizarEtiquetasMoneda();
+        String texto = txtMonto.getText() == null ? "" : txtMonto.getText().trim();
+        boolean sinEditar = seleccionado != null && seleccionado.esPago() && texto.equals(montoOriginalMostrado);
         if (seleccionado != null && seleccionado.esPago()) {
             montoOriginalMostrado = Moneda.paraCampo(seleccionado.getMonto());
-            txtMonto.setText(montoOriginalMostrado);
         }
+        // Si no lo tocó, se muestra lo guardado; si escribió algo, se convierte para no cambiar la cantidad.
+        txtMonto.setText(sinEditar ? montoOriginalMostrado : Moneda.convertirCampo(txtMonto.getText(), tasaDelCampo));
+        tasaDelCampo = Moneda.tasaActual();
         cargarRecordatorios();
     }
 

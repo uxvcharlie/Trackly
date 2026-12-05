@@ -116,14 +116,15 @@ public class PrincipalController {
     @FXML
     private void cambiarPresupuesto() {
         Usuario usuario = Sesion.getUsuario();
-        TextInputDialog dialogo = new TextInputDialog(Moneda.paraCampo(usuario.getPresupuestoMes()));
+        String mostrado = Moneda.paraCampo(usuario.getPresupuestoMes());
+        TextInputDialog dialogo = new TextInputDialog(mostrado);
         dialogo.setTitle("Presupuesto");
         dialogo.setHeaderText("Presupuesto del mes");
         dialogo.setContentText("Monto (" + Moneda.simbolo() + "):");
         Tema.aplicar(dialogo);
         String texto = dialogo.showAndWait().orElse(null);
-        if (texto == null) {
-            return;   // le dio Cancelar
+        if (texto == null || texto.trim().equals(mostrado)) {
+            return;   // le dio Cancelar o no cambió el monto (en $ o € la conversión ida y vuelta movería centavos)
         }
         BigDecimal nuevo = leerPresupuesto(texto);
         if (nuevo == null) {

@@ -156,6 +156,24 @@ public final class Moneda {
         return desdeBase(montoBase).toPlainString();
     }
 
+    /**
+     * Pasa lo que el usuario escribió en un campo de monto de la moneda anterior a la activa,
+     * para que al cambiar de moneda con el formulario a medias no se guarde otra cantidad.
+     * Si el texto no es un número se deja igual.
+     */
+    public static String convertirCampo(String texto, BigDecimal tasaAnterior) {
+        if (texto == null || texto.isBlank() || tasaAnterior == null) {
+            return texto;
+        }
+        try {
+            BigDecimal escrito = new BigDecimal(texto.trim().replace(",", ""));
+            BigDecimal base = escrito.multiply(tasaAnterior);
+            return base.divide(tasaActual(), 2, RoundingMode.HALF_UP).toPlainString();
+        } catch (NumberFormatException e) {
+            return texto;
+        }
+    }
+
     public static void agregarListener(Runnable listener) {
         if (listener != null) {
             LISTENERS.add(listener);
@@ -175,8 +193,9 @@ public final class Moneda {
     }
 
     private static void validarTasa(BigDecimal tasa, String codigo) {
-        if (tasa == null || tasa.signum() <= 0 || tasa.compareTo(MAX_TASA) > 0) {
-            throw new IllegalArgumentException("La tasa de " + codigo + " debe ser mayor que 0 y hasta 9,999.9999.");
+        // Se revisa ya redondeada a 4 decimales: 0.00004 quedaría en 0 y los montos dividirían entre cero.
+        if (tasa == null || tasa.setScale(4, RoundingMode.HALF_UP).signum() <= 0 || tasa.compareTo(MAX_TASA) > 0) {
+            throw new IllegalArgumentException("La tasa de " + codigo + " debe ser de 0.0001 a 9,999.9999.");
         }
     }
 

@@ -100,6 +100,7 @@ public class FinanzasController {
 
     private Movimiento seleccionado;
     private String montoOriginalMostrado;
+    private BigDecimal tasaDelCampo = Moneda.tasaActual();   // tasa con la que está escrito txtMonto
     private int pagina = 0;
 
     @FXML
@@ -160,10 +161,14 @@ public class FinanzasController {
     /** Se llama al cambiar la moneda o las tasas de cambio desde la barra superior. */
     public void refrescarMoneda() {
         actualizarEtiquetasMoneda();
+        String texto = txtMonto.getText() == null ? "" : txtMonto.getText().trim();
+        boolean sinEditar = seleccionado != null && texto.equals(montoOriginalMostrado);
         if (seleccionado != null) {
             montoOriginalMostrado = Moneda.paraCampo(seleccionado.getMonto());
-            txtMonto.setText(montoOriginalMostrado);
         }
+        // Si no lo tocó, se muestra lo guardado; si escribió algo, se convierte para no cambiar la cantidad.
+        txtMonto.setText(sinEditar ? montoOriginalMostrado : Moneda.convertirCampo(txtMonto.getText(), tasaDelCampo));
+        tasaDelCampo = Moneda.tasaActual();
         cargarMovimientos();
     }
 

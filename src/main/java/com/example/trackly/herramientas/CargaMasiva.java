@@ -96,7 +96,10 @@ public class CargaMasiva {
                     .setParameter("correo", CORREO)
                     .getResultList();
             if (!encontrados.isEmpty()) {
-                return encontrados.get(0);
+                // Si ya existía con la clave vieja (demo1234), se le pone la actual para que se pueda entrar.
+                Usuario existente = encontrados.get(0);
+                UsuarioDAO.actualizarClave(existente.getId(), CLAVE);
+                return existente;
             }
         } finally {
             em.close();
