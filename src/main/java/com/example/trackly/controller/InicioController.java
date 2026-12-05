@@ -181,7 +181,7 @@ public class InicioController {
             LocalDate dia = pc.inicio().toLocalDate();
             String cuando = dia.equals(hoy) ? "hoy" : dia.equals(hoy.plusDays(1)) ? "mañana"
                     : dia.getDayOfWeek().getDisplayName(TextStyle.FULL, ES);
-            lblProximaClase.setText(pc.clase().getMateria() + " — " + cuando + " a las "
+            lblProximaClase.setText(pc.clase().getMateria() + ", " + cuando + " a las "
                     + pc.clase().getHoraInicio().format(DateTimeFormatter.ofPattern("HH:mm")));
         }
     }

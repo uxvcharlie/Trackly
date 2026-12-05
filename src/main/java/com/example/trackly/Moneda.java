@@ -38,7 +38,7 @@ public final class Moneda {
         }
 
         public String etiquetaCombo() {
-            return simbolo + " · " + name();
+            return nombre + " (" + simbolo + ")";
         }
     }
 
