@@ -43,7 +43,7 @@ final class DialogoRango {
         dialogo.setTitle(titulo);
         dialogo.setHeaderText(explicacion);
         ButtonType aceptar = new ButtonType(textoBoton, ButtonBar.ButtonData.OK_DONE);
-        dialogo.getDialogPane().getButtonTypes().addAll(aceptar, ButtonType.CANCEL);
+        dialogo.getDialogPane().getButtonTypes().addAll(aceptar, new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE));
         dialogo.getDialogPane().setContent(grilla);
         Tema.aplicar(dialogo);
 

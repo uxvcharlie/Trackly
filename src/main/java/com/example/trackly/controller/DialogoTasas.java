@@ -64,7 +64,7 @@ final class DialogoTasas {
         dialogo.setTitle("Tasas de cambio");
         dialogo.setHeaderText("Equivalencia en Córdobas (C$)");
         ButtonType guardar = new ButtonType("Guardar", ButtonBar.ButtonData.OK_DONE);
-        dialogo.getDialogPane().getButtonTypes().addAll(guardar, ButtonType.CANCEL);
+        dialogo.getDialogPane().getButtonTypes().addAll(guardar, new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE));
         dialogo.getDialogPane().setContent(grilla);
         Tema.aplicar(dialogo);
 
