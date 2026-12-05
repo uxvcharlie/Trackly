@@ -1,5 +1,6 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Moneda;
 import com.example.trackly.model.Usuario;
 import com.example.trackly.servicio.web.MovimientoNube;
 import com.example.trackly.servicio.web.RespaldoNube;
@@ -44,6 +45,8 @@ public class RespaldoController {
     private int pagina = 0;
     private LocalDate desdeConsultado;
     private LocalDate hastaConsultado;
+    private RespaldoNube.PaginaNube ultimoResultado;
+    private int ultimoOffset;
 
     private Usuario usuario;
 
@@ -62,8 +65,9 @@ public class RespaldoController {
         colCategoria.setCellFactory(Celdas.conTooltip());
         btnAnterior.setDisable(true);
         btnSiguiente.setDisable(true);
+        colMonto.setText("Monto (" + Moneda.simbolo() + ")");
         colMonto.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().monto()));
-        colMonto.setCellFactory(columna -> celdaConFormato(m -> m.setScale(2, RoundingMode.HALF_UP).toPlainString()));
+        colMonto.setCellFactory(columna -> celdaConFormato(Moneda::formatearNumero));
         tblRespaldo.setPlaceholder(new Label("No hay nada respaldado entre esas fechas."));
         // las fechas se escriben y se ven como 01/11/2026, sin importar el idioma de la PC
         StringConverter<LocalDate> formato = new LocalDateStringConverter(FORMATO_FECHA, FORMATO_FECHA);
@@ -144,11 +148,38 @@ public class RespaldoController {
         btnSiguiente.setDisable(si);
     }
 
+    /** Actualiza los montos y el encabezado si el usuario cambia de moneda con esta ventana abierta. */
+    public void refrescarMoneda() {
+        colMonto.setText("Monto (" + Moneda.simbolo() + ")");
+        tblRespaldo.refresh();
+        if (ultimoResultado != null && desdeConsultado != null && hastaConsultado != null) {
+            actualizarDetalle(ultimoResultado.filas(), ultimoOffset);
+        }
+    }
+
     private void mostrar(RespaldoNube.PaginaNube respuesta, LocalDate desde, LocalDate hasta, int offset) {
+        ultimoResultado = respuesta;
+        ultimoOffset = offset;
         List<MovimientoNube> filas = respuesta.filas();
         tblRespaldo.setItems(FXCollections.observableArrayList(filas));
         tblRespaldo.scrollTo(0);
 
+        long total = respuesta.total() < 0 ? filas.size() : respuesta.total();
+        int paginas = (int) Math.max(1, (total + POR_PAGINA - 1) / POR_PAGINA);
+        lblResumen.setText(String.format("%,d", total) + (total == 1 ? " movimiento" : " movimientos")
+                + " en Supabase entre el " + desde.format(FORMATO_FECHA) + " y el " + hasta.format(FORMATO_FECHA) + ".");
+        actualizarDetalle(filas, offset);
+        lblPagina.setText("Página " + (pagina + 1) + " de " + paginas);
+        btnConsultar.setDisable(false);
+        btnAnterior.setDisable(pagina == 0);
+        btnSiguiente.setDisable(pagina >= paginas - 1);
+    }
+
+    private void actualizarDetalle(List<MovimientoNube> filas, int offset) {
+        if (filas.isEmpty()) {
+            lblDetalle.setText("");
+            return;
+        }
         BigDecimal gastos = BigDecimal.ZERO;
         BigDecimal ingresos = BigDecimal.ZERO;
         for (MovimientoNube m : filas) {
@@ -158,18 +189,8 @@ public class RespaldoController {
                 ingresos = ingresos.add(m.monto());
             }
         }
-        long total = respuesta.total() < 0 ? filas.size() : respuesta.total();
-        int paginas = (int) Math.max(1, (total + POR_PAGINA - 1) / POR_PAGINA);
-        java.text.DecimalFormat miles = new java.text.DecimalFormat("#,##0.00");
-        lblResumen.setText(String.format("%,d", total) + (total == 1 ? " movimiento" : " movimientos")
-                + " en Supabase entre el " + desde.format(FORMATO_FECHA) + " y el " + hasta.format(FORMATO_FECHA) + ".");
-        lblDetalle.setText(filas.isEmpty() ? ""
-                : "Filas " + (offset + 1) + " a " + (offset + filas.size()) + ". En esta página hay C$ "
-                + miles.format(gastos) + " en gastos y C$ " + miles.format(ingresos) + " en ingresos.");
-        lblPagina.setText("Página " + (pagina + 1) + " de " + paginas);
-        btnConsultar.setDisable(false);
-        btnAnterior.setDisable(pagina == 0);
-        btnSiguiente.setDisable(pagina >= paginas - 1);
+        lblDetalle.setText("Filas " + (offset + 1) + " a " + (offset + filas.size()) + ". En esta página hay "
+                + Moneda.formatear(gastos) + " en gastos y " + Moneda.formatear(ingresos) + " en ingresos.");
     }
 
     private static <T> TableCell<MovimientoNube, T> celdaConFormato(Function<T, String> formato) {

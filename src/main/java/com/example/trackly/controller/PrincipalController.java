@@ -1,21 +1,26 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Moneda;
+import com.example.trackly.Tema;
 import com.example.trackly.TracklyApplication;
 import com.example.trackly.dao.UsuarioDAO;
 import com.example.trackly.database.Sesion;
 import com.example.trackly.model.Usuario;
 import com.example.trackly.servicio.ReporteMensual;
 import com.example.trackly.servicio.ResumenMes;
+import javafx.collections.FXCollections;
 import net.sf.jasperreports.engine.JasperPrint;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextInputDialog;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -25,6 +30,9 @@ import java.time.YearMonth;
 public class PrincipalController {
 
     @FXML private Label lblUsuario;
+    @FXML private ComboBox<Moneda.Divisa> cmbMoneda;
+    @FXML private Button btnTasas;
+    @FXML private Button btnTema;
     @FXML private Button btnReporte;
     @FXML private Button btnPresupuesto;
     @FXML private TabPane tabs;
@@ -40,6 +48,20 @@ public class PrincipalController {
     @FXML
     private void initialize() {
         lblUsuario.setText(Sesion.getUsuario().getNombre());
+        btnTema.setText(Tema.etiquetaBoton());
+        cmbMoneda.setItems(FXCollections.observableArrayList(Moneda.Divisa.values()));
+        cmbMoneda.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Moneda.Divisa d) {
+                return d == null ? "" : d.etiquetaCombo();
+            }
+
+            @Override
+            public Moneda.Divisa fromString(String s) {
+                return null;
+            }
+        });
+        cmbMoneda.setValue(Moneda.actual());
         // Cada pestaña vuelve a leer la base al abrirse, así se ve lo que se guardó en las otras
         // (un pago hecho en Recordatorios sale en Finanzas, una clase nueva sale en el combo, etc.)
         tabs.getSelectionModel().selectedItemProperty().addListener((obs, vieja, nueva) -> {
@@ -77,6 +99,7 @@ public class PrincipalController {
             Alert alerta = new Alert(Alert.AlertType.ERROR, "No se pudo generar el reporte: "
                     + tarea.getException().getMessage());
             alerta.setHeaderText(null);
+            Tema.aplicar(alerta);
             alerta.showAndWait();
         });
         Thread hilo = new Thread(tarea);
@@ -93,17 +116,19 @@ public class PrincipalController {
     @FXML
     private void cambiarPresupuesto() {
         Usuario usuario = Sesion.getUsuario();
-        TextInputDialog dialogo = new TextInputDialog(usuario.getPresupuestoMes().toPlainString());
+        TextInputDialog dialogo = new TextInputDialog(Moneda.paraCampo(usuario.getPresupuestoMes()));
         dialogo.setTitle("Presupuesto");
         dialogo.setHeaderText("Presupuesto del mes");
-        dialogo.setContentText("Monto (C$):");
+        dialogo.setContentText("Monto (" + Moneda.simbolo() + "):");
+        Tema.aplicar(dialogo);
         String texto = dialogo.showAndWait().orElse(null);
         if (texto == null) {
             return;   // le dio Cancelar
         }
         BigDecimal nuevo = leerPresupuesto(texto);
         if (nuevo == null) {
-            aviso(Alert.AlertType.WARNING, "El presupuesto tiene que ser un número mayor o igual a 0 (máximo 99,999,999.99).");
+            aviso(Alert.AlertType.WARNING, "El presupuesto tiene que ser un número mayor o igual a 0 (máximo "
+                    + Moneda.formatear(Moneda.MAX_MONTO_BD) + ").");
             return;
         }
 
@@ -125,14 +150,14 @@ public class PrincipalController {
             btnPresupuesto.setDisable(false);
             BigDecimal quedaria = tarea.getValue();
             if (baja && quedaria.signum() < 0) {
-                aviso(Alert.AlertType.WARNING, "No se cambió: con C$ " + nuevo.toPlainString()
-                        + " este mes quedarías en C$ " + quedaria.setScale(2, RoundingMode.HALF_UP).toPlainString()
+                aviso(Alert.AlertType.WARNING, "No se cambió: con " + Moneda.formatear(nuevo)
+                        + " este mes quedarías en " + Moneda.formatear(quedaria)
                         + ", porque ya está gastado o comprometido más que eso.");
                 return;
             }
             usuario.setPresupuestoMes(nuevo);   // Sesion guarda el mismo objeto, así el Inicio usa el valor nuevo
             inicioController.recargar();
-            aviso(Alert.AlertType.INFORMATION, "Presupuesto actualizado a C$ " + nuevo.toPlainString() + ".");
+            aviso(Alert.AlertType.INFORMATION, "Presupuesto actualizado a " + Moneda.formatear(nuevo) + ".");
         });
         tarea.setOnFailed(e -> {
             btnPresupuesto.setDisable(false);
@@ -144,23 +169,56 @@ public class PrincipalController {
         hilo.start();
     }
 
-    /** Acepta "3000", "3,000" o "3000.50". Devuelve null si no es un monto válido para NUMERIC(10,2). */
+    /** Acepta "3000", "3,000" o "3000.50" en la moneda activa y lo devuelve convertido a C$ (NUMERIC(10,2)). */
     private BigDecimal leerPresupuesto(String texto) {
         try {
-            BigDecimal monto = new BigDecimal(texto.trim().replace(",", "")).setScale(2, RoundingMode.HALF_UP);
-            if (monto.signum() < 0 || monto.compareTo(new BigDecimal("99999999.99")) > 0) {
+            BigDecimal visible = new BigDecimal(texto.trim().replace(",", ""));
+            if (visible.signum() < 0) {
                 return null;
             }
-            return monto;
+            BigDecimal enBase = Moneda.aBase(visible);
+            return Moneda.esValidoEnBase(enBase, true) ? enBase : null;
         } catch (NumberFormatException e) {
             return null;
         }
     }
 
+    @FXML
+    private void cambiarMoneda() {
+        Moneda.Divisa elegida = cmbMoneda.getValue();
+        if (elegida == null || elegida == Moneda.actual()) {
+            return;
+        }
+        Moneda.cambiar(elegida);
+        refrescarMonedaEnPestanas();
+    }
+
+    @FXML
+    private void editarTasas() {
+        DialogoTasas.pedir(tabs.getScene().getWindow()).ifPresent(tasas -> {
+            Moneda.actualizarTasas(tasas.usd(), tasas.eur());
+            refrescarMonedaEnPestanas();
+        });
+    }
+
+    private void refrescarMonedaEnPestanas() {
+        inicioController.recargar();
+        finanzasController.refrescarMoneda();
+        recordatoriosController.refrescarMoneda();
+        horarioController.refrescarMoneda();
+    }
+
     private void aviso(Alert.AlertType tipo, String mensaje) {
         Alert alerta = new Alert(tipo, mensaje);
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         alerta.showAndWait();
+    }
+
+    @FXML
+    private void cambiarTema() {
+        Tema.alternar();
+        btnTema.setText(Tema.etiquetaBoton());
     }
 
     @FXML

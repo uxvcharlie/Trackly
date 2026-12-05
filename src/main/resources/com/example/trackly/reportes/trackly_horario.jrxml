@@ -10,12 +10,18 @@
 	<parameter name="HASTA" class="java.sql.Date">
 		<defaultValueExpression><![CDATA[java.sql.Date.valueOf(java.time.YearMonth.now().atEndOfMonth())]]></defaultValueExpression>
 	</parameter>
+	<parameter name="MONEDA_SIMBOLO" class="java.lang.String">
+		<defaultValueExpression><![CDATA["C$"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MONEDA_TASA" class="java.math.BigDecimal">
+		<defaultValueExpression><![CDATA[java.math.BigDecimal.ONE]]></defaultValueExpression>
+	</parameter>
 	<query language="SQL"><![CDATA[SELECT cl.dia,
 	cl.hora_inicio,
 	cl.hora_fin,
 	cl.materia,
 	cl.aula,
-	COALESCE(SUM(m.monto), 0) AS gasto_mes
+	ROUND(COALESCE(SUM(m.monto), 0) / $P{MONEDA_TASA}, 2) AS gasto_mes
 FROM clases cl
 	LEFT JOIN movimientos m ON m.id_clase = cl.id
 		AND m.tipo = 'GASTO'
@@ -83,7 +89,7 @@ ORDER BY cl.dia, cl.hora_inicio]]></query>
 				<expression><![CDATA[$F{aula} == null ? "—" : $F{aula}]]></expression>
 			</element>
 			<element kind="textField" uuid="7bb312d7-36bf-411a-9567-666d3c2fb83c" x="462" y="2" width="93" height="14" forecolor="#1F1D1C" fontSize="8.5" hTextAlign="Right">
-				<expression><![CDATA[$F{gasto_mes}.signum() == 0 ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($F{gasto_mes})]]></expression>
+				<expression><![CDATA[$F{gasto_mes}.signum() == 0 ? "—" : $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($F{gasto_mes})]]></expression>
 			</element>
 			<element kind="line" uuid="3d353d17-1aae-48b9-aee4-56b9d1ab586a" x="0" y="17" width="555" height="1" forecolor="#ECE7DE"/>
 		</band>
@@ -101,7 +107,7 @@ ORDER BY cl.dia, cl.hora_inicio]]></query>
 			<text><![CDATA[Gastado en días de clase]]></text>
 		</element>
 		<element kind="textField" uuid="6dd1536a-5418-45ad-b831-225dbc13372b" x="445" y="19" width="110" height="14" forecolor="#1F1D1C" fontSize="9.0" bold="true" hTextAlign="Right">
-			<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalClases})]]></expression>
+			<expression><![CDATA[$P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{totalClases})]]></expression>
 		</element>
 	</summary>
 </jasperReport>
