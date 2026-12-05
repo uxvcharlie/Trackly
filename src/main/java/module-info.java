@@ -8,6 +8,7 @@ module com.example.trackly {
     requires net.sf.jasperreports.core;     // reporte mensual en PDF
     requires java.desktop;                  // el visor de Jasper (JasperViewer) es una ventana Swing
     requires java.net.http;                 // HttpClient para la API REST de Supabase
+    requires java.prefs;                    // recuerda el tema elegido (oscuro o claro)
     requires com.google.gson;               // pasar los movimientos a JSON y de vuelta
 
     opens com.example.trackly.model to org.hibernate.orm.core;   // sin esto Hibernate no puede llenar los campos

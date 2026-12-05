@@ -12,9 +12,16 @@
             <Label styleClass="marca" text="Trackly"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="lblUsuario"/>
+            <ComboBox fx:id="cmbMoneda" onAction="#cambiarMoneda">
+                <tooltip><Tooltip text="Cambia la moneda en toda la app y el reporte PDF"/></tooltip>
+            </ComboBox>
+            <Button fx:id="btnTasas" onAction="#editarTasas" styleClass="btn-secundario, btn-compacto" text="Tasas">
+                <tooltip><Tooltip text="Configurar tasas de cambio para USD y EUR"/></tooltip>
+            </Button>
+            <Button fx:id="btnTema" onAction="#cambiarTema" styleClass="btn-secundario" text="Modo claro"/>
             <Button fx:id="btnPresupuesto" onAction="#cambiarPresupuesto" text="Presupuesto"/>
             <Button fx:id="btnReporte" onAction="#generarReporte" text="Reporte PDF"/>
-            <Button onAction="#cerrarSesion" text="Cerrar sesión"/>
+            <Button onAction="#cerrarSesion" styleClass="btn-secundario" text="Cerrar sesión"/>
         </HBox>
     </top>
     <center>
