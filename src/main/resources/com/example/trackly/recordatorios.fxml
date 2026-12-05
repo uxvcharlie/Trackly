@@ -20,10 +20,10 @@
         <TableView fx:id="tblRecordatorios">
             <placeholder><Label text="No hay recordatorios pendientes. Creá uno con el formulario." /></placeholder>
             <columns>
-                <TableColumn fx:id="colFecha" text="Fecha" />
-                <TableColumn fx:id="colHora" text="Hora" />
+                <TableColumn fx:id="colFecha" styleClass="col-num" text="Fecha" />
+                <TableColumn fx:id="colHora" styleClass="col-num" text="Hora" />
                 <TableColumn fx:id="colTitulo" text="Título" />
-                <TableColumn fx:id="colMonto" text="Monto (C$)" />
+                <TableColumn fx:id="colMonto" styleClass="col-num, col-monto" text="Monto (C$)" />
                 <TableColumn fx:id="colCategoria" text="Categoría" />
                 <TableColumn fx:id="colEstado" text="Estado" />
             </columns>
@@ -34,52 +34,55 @@
     </center>
 
     <right>
-        <VBox prefWidth="260.0" spacing="8.0">
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="280.0" styleClass="panel-scroll">
             <BorderPane.margin><Insets left="10"/></BorderPane.margin>
-            <Label style="-fx-font-weight: bold; -fx-font-size: 14px;" text="Recordatorio" />
+            <VBox spacing="8.0">
+                <padding><Insets right="4"/></padding>
+                <Label styleClass="subtitulo" text="Recordatorio" />
 
-            <Label text="Título" />
-            <TextField fx:id="txtTitulo" promptText="Ej: pagar internet" />
+                <Label text="Título" />
+                <TextField fx:id="txtTitulo" promptText="Ej: pagar internet" />
 
-            <Label text="Fecha" />
-            <DatePicker fx:id="dpFecha" maxWidth="Infinity" />
+                <Label text="Fecha" />
+                <DatePicker fx:id="dpFecha" maxWidth="Infinity" />
 
-            <Label text="Hora" />
-            <!-- campo de hora con su propio FXML y controlador (HoraController) -->
-            <fx:include fx:id="hora" source="hora.fxml" />
+                <Label text="Hora" />
+                <!-- campo de hora con su propio FXML y controlador (HoraController) -->
+                <fx:include fx:id="hora" source="hora.fxml" />
 
-            <CheckBox fx:id="chkPago" text="Es un pago">
-                <tooltip><Tooltip text="Un pago lleva monto y categoría, y cuenta como pendiente en Inicio"/></tooltip>
-            </CheckBox>
+                <CheckBox fx:id="chkPago" text="Es un pago">
+                    <tooltip><Tooltip text="Un pago lleva monto y categoría, y cuenta como pendiente en Inicio"/></tooltip>
+                </CheckBox>
 
-            <Label text="Monto (C$)" />
-            <TextField fx:id="txtMonto" promptText="0.00" />
+                <Label fx:id="lblMonto" text="Monto (C$)" />
+                <TextField fx:id="txtMonto" promptText="0.00" styleClass="campo-num" />
 
-            <Label text="Categoría" />
-            <ComboBox fx:id="cmbCategoria" maxWidth="Infinity" />
+                <Label text="Categoría" />
+                <ComboBox fx:id="cmbCategoria" maxWidth="Infinity" />
 
-            <CheckBox fx:id="chkMensual" text="Se repite cada mes" />
+                <CheckBox fx:id="chkMensual" text="Se repite cada mes" />
 
-            <HBox spacing="8.0">
-                <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo">
-                    <tooltip><Tooltip text="Limpia el formulario para un recordatorio nuevo"/></tooltip>
-                </Button>
-                <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar">
-                    <tooltip><Tooltip text="Guarda el recordatorio (Enter)"/></tooltip>
-                </Button>
-                <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar">
-                    <tooltip><Tooltip text="Borra el recordatorio seleccionado"/></tooltip>
-                </Button>
-            </HBox>
-            <HBox spacing="8.0">
-                <Button fx:id="btnHecho" onAction="#marcarHecho" text="Marcar hecho">
-                    <tooltip><Tooltip text="Marca como hecho un recordatorio que no es pago"/></tooltip>
-                </Button>
-                <Button fx:id="btnPagar" onAction="#pagar" text="Pagar">
-                    <tooltip><Tooltip text="Registra el gasto en Finanzas y, si es mensual, crea el del próximo mes"/></tooltip>
-                </Button>
-            </HBox>
-            <Label fx:id="lblMensaje" wrapText="true" />
-        </VBox>
+                <HBox spacing="8.0">
+                    <Button fx:id="btnNuevo" onAction="#nuevo" text="Nuevo">
+                        <tooltip><Tooltip text="Limpia el formulario para un recordatorio nuevo"/></tooltip>
+                    </Button>
+                    <Button fx:id="btnGuardar" defaultButton="true" onAction="#guardar" text="Guardar">
+                        <tooltip><Tooltip text="Guarda el recordatorio (Enter)"/></tooltip>
+                    </Button>
+                    <Button fx:id="btnBorrar" onAction="#borrar" text="Borrar">
+                        <tooltip><Tooltip text="Borra el recordatorio seleccionado"/></tooltip>
+                    </Button>
+                </HBox>
+                <HBox spacing="8.0">
+                    <Button fx:id="btnHecho" onAction="#marcarHecho" text="Marcar hecho">
+                        <tooltip><Tooltip text="Marca como hecho un recordatorio que no es pago"/></tooltip>
+                    </Button>
+                    <Button fx:id="btnPagar" onAction="#pagar" text="Pagar">
+                        <tooltip><Tooltip text="Registra el gasto en Finanzas y, si es mensual, crea el del próximo mes"/></tooltip>
+                    </Button>
+                </HBox>
+                <Label fx:id="lblMensaje" wrapText="true" />
+            </VBox>
+        </ScrollPane>
     </right>
 </BorderPane>

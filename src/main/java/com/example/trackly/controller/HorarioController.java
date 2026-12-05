@@ -1,5 +1,7 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Moneda;
+import com.example.trackly.Tema;
 import com.example.trackly.dao.ClaseDAO;
 import com.example.trackly.dao.ClaseDAO.ClaseConGasto;
 import com.example.trackly.database.Sesion;
@@ -16,7 +18,6 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
@@ -51,8 +52,20 @@ public class HorarioController {
     private void initialize() {
         configurarTabla();
         cargarCombos();
-        cargarClases();
+        horaInicioController.setAlCambiar(this::validarRangoHoras);
+        horaFinController.setAlCambiar(this::validarRangoHoras);
+        refrescarMoneda();
         nuevo();
+    }
+
+    private void validarRangoHoras() {
+        horaInicioController.limpiarAvisoExterno();
+        horaFinController.limpiarAvisoExterno();
+        LocalTime inicio = horaInicioController.leerSiCompleta();
+        LocalTime fin = horaFinController.leerSiCompleta();
+        if (inicio != null && fin != null && !fin.isAfter(inicio)) {
+            horaFinController.avisar("Tiene que ser después de la hora de inicio.");
+        }
     }
 
     private void configurarTabla() {
@@ -64,7 +77,7 @@ public class HorarioController {
         colAula.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().aula() == null ? "—" : c.getValue().aula()));
         colGastado.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().gastado().toPlainString()));
+                new SimpleStringProperty(Moneda.formatearNumero(c.getValue().gastado())));
 
         colMateria.setCellFactory(Celdas.conTooltip());
         colAula.setCellFactory(Celdas.conTooltip());
@@ -114,6 +127,12 @@ public class HorarioController {
 
     /** Se llama al abrir la pestaña: el "Gastado" de cada clase cambia cuando se guarda un gasto en Finanzas. */
     public void recargar() {
+        refrescarMoneda();
+    }
+
+    /** Se llama al cambiar la moneda o las tasas de cambio desde la barra superior. */
+    public void refrescarMoneda() {
+        colGastado.setText("Gastado (" + Moneda.simbolo() + ")");
         cargarClases();
     }
 
@@ -126,7 +145,7 @@ public class HorarioController {
         for (ClaseConGasto c : clases) {
             total = total.add(c.gastado());
         }
-        lblTotal.setText("Gastado en clases: C$ " + total.toPlainString());
+        lblTotal.setText("Gastado en clases: " + Moneda.formatear(total));
     }
 
     private void cargarEnFormulario(ClaseConGasto c) {
@@ -157,8 +176,6 @@ public class HorarioController {
     @FXML
     private void guardar() {
         DayOfWeek dia = cmbDia.getValue();
-        LocalTime inicio = horaInicioController.getHora();   // cada campo valida y marca lo suyo
-        LocalTime fin = horaFinController.getHora();
         String materia = txtMateria.getText().trim();
         String aula = txtAula.getText().trim();
 
@@ -166,11 +183,19 @@ public class HorarioController {
             mostrarAviso("Completá el día y la materia.");
             return;
         }
-        if (inicio == null || fin == null) {
-            return;   // los campos de hora ya muestran qué está mal
+        LocalTime inicio = horaInicioController.getHora();   // cada campo valida y marca lo suyo
+        LocalTime fin = horaFinController.getHora();
+        if (inicio == null) {
+            horaInicioController.enfocarError();
+            return;
+        }
+        if (fin == null) {
+            horaFinController.enfocarError();
+            return;
         }
         if (!fin.isAfter(inicio)) {
             horaFinController.avisar("Tiene que ser después de la hora de inicio.");
+            horaFinController.enfocarError();
             return;
         }
         if (materia.length() > 80) {
@@ -187,6 +212,7 @@ public class HorarioController {
 
         try {
             if (ClaseDAO.hayChoque(idUsuario(), dia.getValue(), inicio, fin, idExcluir)) {
+                horaInicioController.avisar("Se cruza con otra clase.");
                 mostrarAviso("Esa hora se cruza con otra clase del " + nombreDia(dia).toLowerCase(ES) + ".");
                 return;
             }
@@ -215,6 +241,7 @@ public class HorarioController {
                 "¿Borrar " + seleccionada.materia() + "? Los gastos ligados a esta clase se quedan, pero sin clase.",
                 ButtonType.YES, ButtonType.NO);
         confirmar.setHeaderText(null);
+        Tema.aplicar(confirmar);
         if (confirmar.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
             return;
         }
@@ -246,6 +273,7 @@ public class HorarioController {
     private void mostrarAviso(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.WARNING, mensaje);
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         alerta.showAndWait();
     }
 }
