@@ -25,7 +25,7 @@ import java.util.Random;
 /**
  * Carga masiva para probar el servicio web con muchos datos.
  *
- * 1. Crea en bdtrackly el usuario demo@trackly.local (clave demo1234), si no existe.
+ * 1. Crea en bdtrackly el usuario demo@trackly.local (clave Demo@1234), si no existe.
  * 2. Le genera 1000 movimientos de diciembre 2025 a noviembre 2026 (solo si todavía no tiene ninguno).
  * 3. Los sube a Supabase mes por mes con el mismo POST del botón "Respaldar en la nube".
  * 4. Los vuelve a traer con el GET por rango y cuenta cuántos hay en la nube.
@@ -36,7 +36,7 @@ import java.util.Random;
 public class CargaMasiva {
 
     private static final String CORREO = "demo@trackly.local";
-    private static final String CLAVE = "demo1234";
+    private static final String CLAVE = "Demo@1234";
     private static final BigDecimal PRESUPUESTO = new BigDecimal("13000.00");
     private static final int TOTAL = 1000;
     private static final YearMonth PRIMER_MES = YearMonth.of(2025, 12);
@@ -89,9 +89,17 @@ public class CargaMasiva {
     }
 
     private static Usuario buscarOCrearUsuario() {
-        Usuario existente = UsuarioDAO.login(CORREO, CLAVE);
-        if (existente != null) {
-            return existente;
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<Usuario> encontrados = em.createQuery(
+                            "SELECT u FROM Usuario u WHERE u.correo = :correo", Usuario.class)
+                    .setParameter("correo", CORREO)
+                    .getResultList();
+            if (!encontrados.isEmpty()) {
+                return encontrados.get(0);
+            }
+        } finally {
+            em.close();
         }
         System.out.println("Creando el usuario " + CORREO + " (clave " + CLAVE + ")...");
         return UsuarioDAO.registrar("Usuario Demo", CORREO, CLAVE, PRESUPUESTO);

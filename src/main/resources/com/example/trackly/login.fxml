@@ -8,17 +8,25 @@
       fx:controller="com.example.trackly.controller.LoginController">
     <VBox alignment="CENTER_LEFT" maxWidth="400" spacing="12" styleClass="tarjeta">
         <padding><Insets top="28" right="28" bottom="24" left="28"/></padding>
-        <Label styleClass="marca" text="Trackly"/>
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label styleClass="marca" text="Trackly"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnTema" onAction="#cambiarTema" styleClass="btn-secundario, btn-compacto" text="Modo claro"/>
+        </HBox>
         <Label fx:id="lblTitulo" styleClass="titulo" text="Iniciar sesión"/>
+        <Label fx:id="lblAvisoActualizacion" styleClass="ayuda" wrapText="true"/>
 
         <VBox fx:id="cajaRegistro" spacing="10">
             <TextField fx:id="txtNombre" promptText="Nombre"/>
-            <TextField fx:id="txtPresupuesto" promptText="Presupuesto del mes (opcional)"/>
+            <TextField fx:id="txtPresupuesto" promptText="Presupuesto del mes (opcional)" styleClass="campo-num"/>
         </VBox>
 
         <TextField fx:id="txtCorreo" promptText="Correo"/>
-        <PasswordField fx:id="txtClave" onAction="#accion" promptText="Clave"/>
-        <Label fx:id="lblAyudaClave" style="-fx-text-fill: #a39d90; -fx-font-size: 12px;" text="Mínimo 8 caracteres, con letras y números." wrapText="true"/>
+        <PasswordField fx:id="txtClave" onAction="#accionClave" promptText="Clave"/>
+        <PasswordField fx:id="txtConfirmarClave" onAction="#accion" promptText="Confirmar nueva clave"/>
+        <Label fx:id="lblAyudaClave" styleClass="ayuda"
+               text="Mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial (se permiten espacios)."
+               wrapText="true"/>
 
         <Label fx:id="lblMensaje" styleClass="mensaje" wrapText="true"/>
         <Button fx:id="btnAccion" defaultButton="true" maxWidth="Infinity" onAction="#accion" text="Entrar"/>
