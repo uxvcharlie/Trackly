@@ -1,5 +1,6 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Tema;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -42,9 +43,9 @@ final class DialogoRango {
         dialogo.setTitle(titulo);
         dialogo.setHeaderText(explicacion);
         ButtonType aceptar = new ButtonType(textoBoton, ButtonBar.ButtonData.OK_DONE);
-        dialogo.getDialogPane().getButtonTypes().addAll(aceptar, ButtonType.CANCEL);
+        dialogo.getDialogPane().getButtonTypes().addAll(aceptar, new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE));
         dialogo.getDialogPane().setContent(grilla);
-        dialogo.getDialogPane().getStylesheets().addAll(duena.getScene().getStylesheets());
+        Tema.aplicar(dialogo);
 
         // no deja aceptar con fechas vacías o al revés
         Node botonAceptar = dialogo.getDialogPane().lookupButton(aceptar);

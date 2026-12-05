@@ -1,5 +1,6 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Moneda;
 import com.example.trackly.database.Sesion;
 import com.example.trackly.model.Recordatorio;
 import com.example.trackly.model.Usuario;
@@ -154,13 +155,13 @@ public class InicioController {
 
         graficaCategorias.setData(FXCollections.observableArrayList());
         for (Map.Entry<String, BigDecimal> e : datos.porCategoria().entrySet()) {
-            graficaCategorias.getData().add(new PieChart.Data(e.getKey(), e.getValue().doubleValue()));
+            graficaCategorias.getData().add(new PieChart.Data(e.getKey(), Moneda.desdeBase(e.getValue()).doubleValue()));
         }
         graficaCategorias.setTitle(datos.porCategoria().isEmpty() ? "Sin gastos este mes" : "Gastos por categoría");
 
         XYChart.Series<String, Number> serie = new XYChart.Series<>();
         for (Map.Entry<String, BigDecimal> e : datos.porMateria().entrySet()) {
-            serie.getData().add(new XYChart.Data<>(e.getKey(), e.getValue()));
+            serie.getData().add(new XYChart.Data<>(e.getKey(), Moneda.desdeBase(e.getValue())));
         }
         graficaMaterias.getData().setAll(java.util.List.of(serie));
         graficaMaterias.setTitle(datos.porMateria().isEmpty() ? "Sin gastos ligados a clases" : "Gastos por materia");
@@ -180,13 +181,13 @@ public class InicioController {
             LocalDate dia = pc.inicio().toLocalDate();
             String cuando = dia.equals(hoy) ? "hoy" : dia.equals(hoy.plusDays(1)) ? "mañana"
                     : dia.getDayOfWeek().getDisplayName(TextStyle.FULL, ES);
-            lblProximaClase.setText(pc.clase().getMateria() + " — " + cuando + " a las "
+            lblProximaClase.setText(pc.clase().getMateria() + ", " + cuando + " a las "
                     + pc.clase().getHoraInicio().format(DateTimeFormatter.ofPattern("HH:mm")));
         }
     }
 
     private static String dinero(BigDecimal monto) {
-        return "C$ " + new java.text.DecimalFormat("#,##0.00").format(monto);   // 18,575.00
+        return Moneda.formatear(monto);
     }
 
     private static String capitalizar(String s) {

@@ -1,5 +1,6 @@
 package com.example.trackly.servicio;
 
+import com.example.trackly.Moneda;
 import com.example.trackly.database.JPAUtil;
 import com.example.trackly.model.Usuario;
 import jakarta.persistence.EntityManager;
@@ -52,13 +53,15 @@ public class ReporteMensual {
         parametros.put("USUARIO", usuario.getNombre());
         parametros.put("DESDE", Date.valueOf(mes.atDay(1)));
         parametros.put("HASTA", Date.valueOf(mes.atEndOfMonth()));
-        parametros.put("PRESUPUESTO", r.presupuesto());
-        parametros.put("PENDIENTES", r.pendientes());
-        parametros.put("DISPONIBLE", r.disponible());
-        parametros.put("PROYECCION", r.proyeccion());
-        parametros.put("AL_FINAL", r.alFinalDelMes());
-        parametros.put("COSTO_POR_DIA", r.costoPorDia());
+        parametros.put("PRESUPUESTO", Moneda.desdeBase(r.presupuesto()));
+        parametros.put("PENDIENTES", Moneda.desdeBase(r.pendientes()));
+        parametros.put("DISPONIBLE", Moneda.desdeBase(r.disponible()));
+        parametros.put("PROYECCION", Moneda.desdeBase(r.proyeccion()));
+        parametros.put("AL_FINAL", Moneda.desdeBase(r.alFinalDelMes()));
+        parametros.put("COSTO_POR_DIA", Moneda.desdeBase(r.costoPorDia()));
         parametros.put("DIAS_QUE_FALTAN", r.diasQueFaltan());
+        parametros.put("MONEDA_SIMBOLO", Moneda.simbolo());
+        parametros.put("MONEDA_TASA", Moneda.tasaActual());
         parametros.put("SUB_RECORDATORIOS", recordatorios);
         parametros.put("SUB_HORARIO", horario);
         parametros.put(JRParameter.REPORT_LOCALE, Locale.of("es", "NI"));

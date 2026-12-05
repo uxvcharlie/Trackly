@@ -71,6 +71,13 @@ public class ClaseDAO {
     }
 
     public static void guardar(Clase clase) {
+        if (clase == null) {
+            throw new IllegalArgumentException("La clase no puede ser nula.");
+        }
+        if (clase.getDia() == null) {
+            throw new IllegalArgumentException("El día de la clase debe ir de 1 (lunes) a 7 (domingo).");
+        }
+        validarHorario(clase.getDia(), clase.getHoraInicio(), clase.getHoraFin());
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
         try {
@@ -89,6 +96,7 @@ public class ClaseDAO {
 
     public static int actualizar(Integer id, Integer idUsuario, int dia, LocalTime horaInicio,
                                  LocalTime horaFin, String materia, String aula) {
+        validarHorario(dia, horaInicio, horaFin);
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
         try {
@@ -114,6 +122,18 @@ public class ClaseDAO {
             throw e;
         } finally {
             em.close();
+        }
+    }
+
+    private static void validarHorario(int dia, LocalTime inicio, LocalTime fin) {
+        if (dia < 1 || dia > 7) {
+            throw new IllegalArgumentException("El día de la clase debe ir de 1 (lunes) a 7 (domingo).");
+        }
+        if (inicio == null || fin == null) {
+            throw new IllegalArgumentException("La hora de inicio y la de fin son obligatorias.");
+        }
+        if (!fin.isAfter(inicio)) {
+            throw new IllegalArgumentException("La hora de fin debe ser después de la hora de inicio.");
         }
     }
 

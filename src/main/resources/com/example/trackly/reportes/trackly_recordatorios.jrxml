@@ -10,9 +10,15 @@
 	<parameter name="HASTA" class="java.sql.Date">
 		<defaultValueExpression><![CDATA[java.sql.Date.valueOf(java.time.YearMonth.now().atEndOfMonth())]]></defaultValueExpression>
 	</parameter>
+	<parameter name="MONEDA_SIMBOLO" class="java.lang.String">
+		<defaultValueExpression><![CDATA["C$"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MONEDA_TASA" class="java.math.BigDecimal">
+		<defaultValueExpression><![CDATA[java.math.BigDecimal.ONE]]></defaultValueExpression>
+	</parameter>
 	<query language="SQL"><![CDATA[SELECT r.titulo,
 	r.fecha_hora,
-	r.monto,
+	ROUND(r.monto / $P{MONEDA_TASA}, 2) AS monto,
 	c.nombre AS categoria,
 	r.hecho,
 	r.mensual
@@ -83,7 +89,7 @@ ORDER BY r.fecha_hora]]></query>
 				<expression><![CDATA[$F{categoria} == null ? "—" : $F{categoria}]]></expression>
 			</element>
 			<element kind="textField" uuid="0fcfea3b-b4c0-48c1-8829-acbbbe4c14b7" x="383" y="2" width="80" height="14" forecolor="#1F1D1C" fontSize="8.5" hTextAlign="Right">
-				<expression><![CDATA[$F{monto} == null ? "—" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($F{monto})]]></expression>
+				<expression><![CDATA[$F{monto} == null ? "—" : $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($F{monto})]]></expression>
 			</element>
 			<element kind="textField" uuid="9315860f-3967-4489-9906-28c488334fe0" x="475" y="2" width="80" height="14" forecolor="#4F6B3A" fontSize="8.5" bold="true">
 				<printWhenExpression><![CDATA[$F{hecho}]]></printWhenExpression>
@@ -107,13 +113,13 @@ ORDER BY r.fecha_hora]]></query>
 			<text><![CDATA[Pagado]]></text>
 		</element>
 		<element kind="textField" uuid="d8183499-350d-49f4-90d4-8ff58b9f692d" x="445" y="5" width="110" height="14" forecolor="#1F1D1C" fontSize="9.0" hTextAlign="Right">
-			<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{pagado})]]></expression>
+			<expression><![CDATA[$P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{pagado})]]></expression>
 		</element>
 		<element kind="staticText" uuid="e2788a8a-c5f6-4b95-97a2-036d06b1d2be" x="305" y="19" width="140" height="14" forecolor="#1F1D1C" fontSize="9.0">
 			<text><![CDATA[Por pagar]]></text>
 		</element>
 		<element kind="textField" uuid="adf1139a-2d80-40f4-98fd-a0e438ccff5a" x="445" y="19" width="110" height="14" forecolor="#1F1D1C" fontSize="9.0" bold="true" hTextAlign="Right">
-			<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00").format($V{porPagar})]]></expression>
+			<expression><![CDATA[$P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{porPagar})]]></expression>
 		</element>
 		<element kind="textField" uuid="09a144a7-7c90-4819-ba05-b5551f16a99b" x="305" y="33" width="250" height="14" forecolor="#8A3D3D" fontSize="8.5" hTextAlign="Right">
 			<printWhenExpression><![CDATA[$V{atrasados} > 0]]></printWhenExpression>

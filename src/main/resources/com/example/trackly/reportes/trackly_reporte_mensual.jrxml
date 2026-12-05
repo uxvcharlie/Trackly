@@ -5,7 +5,8 @@
 		<parameter name="ID_USUARIO" class="java.lang.Integer"/>
 		<parameter name="DESDE" class="java.sql.Date"/>
 		<parameter name="HASTA" class="java.sql.Date"/>
-		<query language="SQL"><![CDATA[SELECT c.nombre AS categoria, SUM(m.monto) AS total
+		<parameter name="MONEDA_TASA" class="java.math.BigDecimal"/>
+		<query language="SQL"><![CDATA[SELECT c.nombre AS categoria, ROUND(SUM(m.monto) / $P{MONEDA_TASA}, 2) AS total
 FROM movimientos m
 	JOIN categorias c ON c.id = m.id_categoria
 WHERE m.id_usuario = $P{ID_USUARIO} AND m.tipo = 'GASTO'
@@ -19,7 +20,8 @@ ORDER BY total DESC]]></query>
 		<parameter name="ID_USUARIO" class="java.lang.Integer"/>
 		<parameter name="DESDE" class="java.sql.Date"/>
 		<parameter name="HASTA" class="java.sql.Date"/>
-		<query language="SQL"><![CDATA[SELECT cl.materia, SUM(m.monto) AS total
+		<parameter name="MONEDA_TASA" class="java.math.BigDecimal"/>
+		<query language="SQL"><![CDATA[SELECT cl.materia, ROUND(SUM(m.monto) / $P{MONEDA_TASA}, 2) AS total
 FROM movimientos m
 	JOIN clases cl ON cl.id = m.id_clase
 WHERE m.id_usuario = $P{ID_USUARIO} AND m.tipo = 'GASTO'
@@ -51,6 +53,12 @@ ORDER BY total DESC]]></query>
 	<parameter name="AL_FINAL" class="java.math.BigDecimal"/>
 	<parameter name="COSTO_POR_DIA" class="java.math.BigDecimal"/>
 	<parameter name="DIAS_QUE_FALTAN" class="java.lang.Long"/>
+	<parameter name="MONEDA_SIMBOLO" class="java.lang.String">
+		<defaultValueExpression><![CDATA["C$"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MONEDA_TASA" class="java.math.BigDecimal">
+		<defaultValueExpression><![CDATA[java.math.BigDecimal.ONE]]></defaultValueExpression>
+	</parameter>
 	<parameter name="SUB_RECORDATORIOS" class="java.lang.Object">
 		<description><![CDATA[Desde la app llega ya compilado; en Studio usa el .jasper de la misma carpeta]]></description>
 		<defaultValueExpression><![CDATA["trackly_recordatorios.jasper"]]></defaultValueExpression>
@@ -61,7 +69,7 @@ ORDER BY total DESC]]></query>
 	<query language="SQL"><![CDATA[SELECT c.nombre AS categoria,
 	m.fecha,
 	m.tipo,
-	m.monto,
+	ROUND(m.monto / $P{MONEDA_TASA}, 2) AS monto,
 	m.nota,
 	cl.materia
 FROM movimientos m
@@ -122,11 +130,11 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				</element>
 				<element kind="textField" uuid="f37c949c-c77c-4198-9187-f01ac0eabf26" x="323" y="5" width="140" height="14" forecolor="#4F6B3A" fontSize="8.5" hTextAlign="Right">
 					<printWhenExpression><![CDATA[$V{ingresoCategoria}.signum() > 0]]></printWhenExpression>
-					<expression><![CDATA["+ C$ " + new java.text.DecimalFormat("#,##0.00").format($V{ingresoCategoria})]]></expression>
+					<expression><![CDATA["+ " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{ingresoCategoria})]]></expression>
 				</element>
 				<element kind="textField" uuid="051751e1-687f-44a5-9616-e6b789a38866" x="467" y="5" width="88" height="14" forecolor="#1F1D1C" fontSize="8.5" bold="true" hTextAlign="Right">
 					<printWhenExpression><![CDATA[$V{gastoCategoria}.signum() > 0]]></printWhenExpression>
-					<expression><![CDATA["- C$ " + new java.text.DecimalFormat("#,##0.00").format($V{gastoCategoria})]]></expression>
+					<expression><![CDATA["- " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{gastoCategoria})]]></expression>
 				</element>
 			</band>
 		</groupFooter>
@@ -170,28 +178,28 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<text><![CDATA[Presupuesto del mes]]></text>
 		</element>
 		<element kind="textField" uuid="b63c2b9e-6752-4416-a6fd-419b29dec5f8" x="190" y="128" width="120" height="15" forecolor="#1F1D1C" fontSize="9.5" hTextAlign="Right">
-			<expression><![CDATA[$P{PRESUPUESTO} == null ? "" : "C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PRESUPUESTO})]]></expression>
+			<expression><![CDATA[$P{PRESUPUESTO} == null ? "" : $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($P{PRESUPUESTO})]]></expression>
 		</element>
 		<element kind="line" uuid="aa71758e-6391-4fb1-aba6-39ebb0b95f2b" x="0" y="144" width="310" height="1" forecolor="#ECE7DE"/>
 		<element kind="staticText" uuid="b5b325af-e702-431f-98f7-864193b67328" x="0" y="145" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
 			<text><![CDATA[Más ingresos]]></text>
 		</element>
 		<element kind="textField" uuid="c2064e5b-ba6f-4408-8ab6-dbed6f27d47f" x="190" y="145" width="120" height="15" forecolor="#4F6B3A" fontSize="9.5" hTextAlign="Right" evaluationTime="Report">
-			<expression><![CDATA["+ C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
+			<expression><![CDATA["+ " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
 		</element>
 		<element kind="line" uuid="d498640a-a864-4161-8725-c52808d07c3b" x="0" y="161" width="310" height="1" forecolor="#ECE7DE"/>
 		<element kind="staticText" uuid="7dd5c115-b092-43a9-ab55-aac8cfa12bcb" x="0" y="162" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
 			<text><![CDATA[Menos lo gastado]]></text>
 		</element>
 		<element kind="textField" uuid="eda645f7-a2e7-48b9-b3c9-d35af8c35023" x="190" y="162" width="120" height="15" forecolor="#1F1D1C" fontSize="9.5" hTextAlign="Right" evaluationTime="Report">
-			<expression><![CDATA["- C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
+			<expression><![CDATA["- " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
 		</element>
 		<element kind="line" uuid="fc363ff7-a16b-4e33-9d71-d1a8a56305bc" x="0" y="178" width="310" height="1" forecolor="#ECE7DE"/>
 		<element kind="staticText" uuid="9b359add-7e2a-4fd4-90e1-01d910534c64" x="0" y="179" width="190" height="15" forecolor="#1F1D1C" fontSize="9.5">
 			<text><![CDATA[Menos pagos pendientes]]></text>
 		</element>
 		<element kind="textField" uuid="02143b2c-4613-4816-9176-3873c5a1d3ba" x="190" y="179" width="120" height="15" forecolor="#1F1D1C" fontSize="9.5" hTextAlign="Right">
-			<expression><![CDATA[$P{PENDIENTES} == null ? "" : "- C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PENDIENTES})]]></expression>
+			<expression><![CDATA[$P{PENDIENTES} == null ? "" : "- " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($P{PENDIENTES})]]></expression>
 		</element>
 		<element kind="line" uuid="38a9769a-4af9-42af-91ff-c613a193df1a" x="0" y="195" width="310" height="1" forecolor="#ECE7DE"/>
 		<element kind="line" uuid="19f8475d-7fd4-4535-85b4-ebee29bf33d4" x="0" y="197" width="310" height="1" forecolor="#1F1D1C">
@@ -201,7 +209,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<text><![CDATA[Disponible]]></text>
 		</element>
 		<element kind="textField" uuid="f1822d54-e185-467b-a6a1-328e605903f3" x="190" y="201" width="120" height="18" forecolor="#8A3D3D" fontSize="11.0" bold="true" hTextAlign="Right">
-			<expression><![CDATA[$P{DISPONIBLE} == null ? "" : "C$ " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($P{DISPONIBLE})]]></expression>
+			<expression><![CDATA[$P{DISPONIBLE} == null ? "" : $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($P{DISPONIBLE})]]></expression>
 		</element>
 		<element kind="textField" uuid="a5e65e03-abca-4097-9f02-a0479bea1b75" x="0" y="221" width="310" height="12" forecolor="#6B655C" fontSize="8.0">
 			<expression><![CDATA[$P{DISPONIBLE} != null && $P{DISPONIBLE}.signum() < 0 ? "Se gastó más de lo que había para el mes." : "Es lo que queda libre para el resto del mes."]]></expression>
@@ -210,11 +218,11 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<text><![CDATA[Proyección al cierre del mes]]></text>
 		</element>
 		<element kind="textField" uuid="b90152ff-2936-4f1f-8f89-293a6df0905a" x="345" y="145" width="210" height="22" forecolor="#1F1D1C" fontSize="14.0" bold="true">
-			<expression><![CDATA[$P{AL_FINAL} == null ? "Sin datos todavía" : "C$ " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($P{AL_FINAL})]]></expression>
+			<expression><![CDATA[$P{AL_FINAL} == null ? "Sin datos todavía" : $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($P{AL_FINAL})]]></expression>
 		</element>
 		<element kind="textField" uuid="fca8692a-925f-463e-b01c-8cf0afddc755" x="345" y="169" width="210" height="50" forecolor="#6B655C" fontSize="8.0" textAdjust="ScaleFont">
 			<expression><![CDATA[$P{COSTO_POR_DIA} == null ? "Aparece cuando haya gastos ligados a una clase, porque se calcula con lo que cuesta cada día de clase."
-	: "Cada día de clase cuesta en promedio C$ " + new java.text.DecimalFormat("#,##0.00").format($P{COSTO_POR_DIA}) + " y faltan " + $P{DIAS_QUE_FALTAN} + " días de clase. Si se sigue igual, el mes cierra con C$ " + new java.text.DecimalFormat("#,##0.00").format($P{PROYECCION}) + " gastados."]]></expression>
+	: "Cada día de clase cuesta en promedio " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($P{COSTO_POR_DIA}) + " y faltan " + $P{DIAS_QUE_FALTAN} + " días de clase. Si se sigue igual, el mes cierra con " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($P{PROYECCION}) + " gastados."]]></expression>
 		</element>
 		<element kind="staticText" uuid="234f9f43-f124-4598-b16b-07c77b667681" x="0" y="244" width="555" height="18" forecolor="#1F1D1C" fontSize="12.0" bold="true">
 			<text><![CDATA[2. Movimientos del mes, agrupados por categoría]]></text>
@@ -269,11 +277,11 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			</element>
 			<element kind="textField" uuid="9b36bf1f-7af4-449b-b889-956db0dba292" x="467" y="2" width="88" height="14" forecolor="#1F1D1C" fontSize="8.5" hTextAlign="Right">
 				<printWhenExpression><![CDATA["GASTO".equals($F{tipo})]]></printWhenExpression>
-				<expression><![CDATA["- C$ " + new java.text.DecimalFormat("#,##0.00").format($F{monto})]]></expression>
+				<expression><![CDATA["- " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($F{monto})]]></expression>
 			</element>
 			<element kind="textField" uuid="0ddb1c42-0e6f-4be9-8a64-890b701e4bff" x="467" y="2" width="88" height="14" forecolor="#4F6B3A" fontSize="8.5" bold="true" hTextAlign="Right">
 				<printWhenExpression><![CDATA["INGRESO".equals($F{tipo})]]></printWhenExpression>
-				<expression><![CDATA["+ C$ " + new java.text.DecimalFormat("#,##0.00").format($F{monto})]]></expression>
+				<expression><![CDATA["+ " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($F{monto})]]></expression>
 			</element>
 			<element kind="line" uuid="98c134af-052a-475d-80fc-294b486834fe" x="0" y="17" width="555" height="1" forecolor="#ECE7DE"/>
 		</band>
@@ -298,19 +306,19 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 				<text><![CDATA[Total de gastos]]></text>
 			</element>
 			<element kind="textField" uuid="a1a849f0-c0a5-4040-9b80-a7c770aad571" x="140" y="5" width="110" height="14" forecolor="#1F1D1C" fontSize="9.0" hTextAlign="Right">
-				<expression><![CDATA["- C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
+				<expression><![CDATA["- " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{totalGastos})]]></expression>
 			</element>
 			<element kind="staticText" uuid="f5962a00-a31b-4f30-9562-6389cc371cfc" x="0" y="19" width="140" height="14" forecolor="#1F1D1C" fontSize="9.0">
 				<text><![CDATA[Total de ingresos]]></text>
 			</element>
 			<element kind="textField" uuid="5b4d4742-287d-4a00-aa24-3ac63eb80474" x="140" y="19" width="110" height="14" forecolor="#4F6B3A" fontSize="9.0" hTextAlign="Right">
-				<expression><![CDATA["+ C$ " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
+				<expression><![CDATA["+ " + $P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00").format($V{totalIngresos})]]></expression>
 			</element>
 			<element kind="staticText" uuid="a51a6805-9025-4cac-b969-5ed1e885d1be" x="0" y="34" width="140" height="16" forecolor="#8A3D3D" fontSize="10.0" bold="true">
 				<text><![CDATA[Balance del mes]]></text>
 			</element>
 			<element kind="textField" uuid="e584fd2b-c814-4919-a8be-c62e7cfdae99" x="140" y="34" width="110" height="16" forecolor="#8A3D3D" fontSize="10.0" bold="true" hTextAlign="Right">
-				<expression><![CDATA["C$ " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($V{totalIngresos}.subtract($V{totalGastos}))]]></expression>
+				<expression><![CDATA[$P{MONEDA_SIMBOLO} + " " + new java.text.DecimalFormat("#,##0.00;- #,##0.00").format($V{totalIngresos}.subtract($V{totalGastos}))]]></expression>
 			</element>
 		</element>
 		<element kind="staticText" uuid="01c0c579-686d-4815-9088-c9f37bbecaab" removeLineWhenBlank="true" x="0" y="74" width="270" height="16" forecolor="#1F1D1C" fontSize="11.0" bold="true">
@@ -334,6 +342,9 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 					</parameter>
 					<parameter name="HASTA">
 						<expression><![CDATA[$P{HASTA}]]></expression>
+					</parameter>
+					<parameter name="MONEDA_TASA">
+						<expression><![CDATA[$P{MONEDA_TASA}]]></expression>
 					</parameter>
 					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				</datasetRun>
@@ -366,6 +377,9 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 					<parameter name="HASTA">
 						<expression><![CDATA[$P{HASTA}]]></expression>
 					</parameter>
+					<parameter name="MONEDA_TASA">
+						<expression><![CDATA[$P{MONEDA_TASA}]]></expression>
+					</parameter>
 					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				</datasetRun>
 				<series>
@@ -374,7 +388,7 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 					<valueExpression><![CDATA[$F{total}]]></valueExpression>
 				</series>
 			</dataset>
-			<plot orientation="Horizontal" valueAxisTickLabelMask="C$ #,##0" categoryAxisTickLabelColor="#1F1D1C" valueAxisTickLabelColor="#6B655C">
+			<plot orientation="Horizontal" valueAxisTickLabelMask="#,##0" categoryAxisTickLabelColor="#1F1D1C" valueAxisTickLabelColor="#6B655C">
 				<categoryAxisTickLabelFont fontSize="7.0"/>
 				<valueAxisTickLabelFont fontSize="7.0"/>
 				<seriesColor order="0" color="#B0805A"/>
@@ -395,6 +409,12 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			<parameter name="HASTA">
 				<expression><![CDATA[$P{HASTA}]]></expression>
 			</parameter>
+			<parameter name="MONEDA_SIMBOLO">
+				<expression><![CDATA[$P{MONEDA_SIMBOLO}]]></expression>
+			</parameter>
+			<parameter name="MONEDA_TASA">
+				<expression><![CDATA[$P{MONEDA_TASA}]]></expression>
+			</parameter>
 			<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 			<expression><![CDATA[$P{SUB_RECORDATORIOS}]]></expression>
 		</element>
@@ -407,6 +427,12 @@ ORDER BY c.nombre, m.fecha, m.id]]></query>
 			</parameter>
 			<parameter name="HASTA">
 				<expression><![CDATA[$P{HASTA}]]></expression>
+			</parameter>
+			<parameter name="MONEDA_SIMBOLO">
+				<expression><![CDATA[$P{MONEDA_SIMBOLO}]]></expression>
+			</parameter>
+			<parameter name="MONEDA_TASA">
+				<expression><![CDATA[$P{MONEDA_TASA}]]></expression>
 			</parameter>
 			<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 			<expression><![CDATA[$P{SUB_HORARIO}]]></expression>

@@ -1,5 +1,7 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Moneda;
+import com.example.trackly.Tema;
 import com.example.trackly.TracklyApplication;
 import com.example.trackly.dao.MovimientoDAO;
 import com.example.trackly.database.Sesion;
@@ -59,6 +61,8 @@ public class FinanzasController {
     @FXML
     private ComboBox<TipoMovimiento> cmbTipo;
     @FXML
+    private Label lblMonto;
+    @FXML
     private TextField txtMonto;
     @FXML
     private ComboBox<Categoria> cmbCategoria;
@@ -95,6 +99,8 @@ public class FinanzasController {
     private static final String TODOS = "Todos", GASTOS = "Gastos", INGRESOS = "Ingresos";
 
     private Movimiento seleccionado;
+    private String montoOriginalMostrado;
+    private BigDecimal tasaDelCampo = Moneda.tasaActual();   // tasa con la que está escrito txtMonto
     private int pagina = 0;
 
     @FXML
@@ -102,6 +108,7 @@ public class FinanzasController {
         configurarTabla();
         cargarCombos();
         configurarFormulario();
+        actualizarEtiquetasMoneda();
         cargarMovimientos();
         nuevo();
     }
@@ -122,7 +129,7 @@ public class FinanzasController {
         colMonto.setCellValueFactory(c -> {
             Movimiento m = c.getValue();
             String signo = m.getTipo() == TipoMovimiento.GASTO ? "-" : "+";
-            return new SimpleStringProperty(signo + m.getMonto().toPlainString());
+            return new SimpleStringProperty(signo + Moneda.formatearNumero(m.getMonto()));
         });
 
         // textos largos: "…" en la celda y completo en el tooltip
@@ -147,7 +154,28 @@ public class FinanzasController {
         if (claseElegida != null) {
             cmbClase.setValue(buscarPorId(cmbClase.getItems(), Clase::getId, claseElegida.getId()));
         }
+        actualizarEtiquetasMoneda();
         cargarMovimientos();
+    }
+
+    /** Se llama al cambiar la moneda o las tasas de cambio desde la barra superior. */
+    public void refrescarMoneda() {
+        actualizarEtiquetasMoneda();
+        String texto = txtMonto.getText() == null ? "" : txtMonto.getText().trim();
+        boolean sinEditar = seleccionado != null && texto.equals(montoOriginalMostrado);
+        if (seleccionado != null) {
+            montoOriginalMostrado = Moneda.paraCampo(seleccionado.getMonto());
+        }
+        // Si no lo tocó, se muestra lo guardado; si escribió algo, se convierte para no cambiar la cantidad.
+        txtMonto.setText(sinEditar ? montoOriginalMostrado : Moneda.convertirCampo(txtMonto.getText(), tasaDelCampo));
+        tasaDelCampo = Moneda.tasaActual();
+        cargarMovimientos();
+    }
+
+    private void actualizarEtiquetasMoneda() {
+        String etiqueta = "Monto (" + Moneda.simbolo() + ")";
+        colMonto.setText(etiqueta);
+        lblMonto.setText(etiqueta);
     }
 
     private void cargarCombos() {
@@ -225,7 +253,9 @@ public class FinanzasController {
             return null;
         }
         return new MovimientoDAO.Filtro(mes == null ? null : mes.atDay(1), mes == null ? null : mes.atEndOfMonth(),
-                categoria == null ? null : categoria.getId(), tipo, min, max);
+                categoria == null ? null : categoria.getId(), tipo,
+                min == null ? null : Moneda.aBase(min),
+                max == null ? null : Moneda.aBase(max));
     }
 
     private static BigDecimal montoDeFiltro(TextField campo) {
@@ -247,9 +277,9 @@ public class FinanzasController {
 
         lblTotales.setText("");
         lblCantidad.setText(String.format("%,d", r.cantidad()));
-        lblIngresos.setText("C$ " + conMiles(r.ingresos()));
-        lblGastos.setText("C$ " + conMiles(r.gastos()));
-        lblBalance.setText("C$ " + conMiles(r.balance()));
+        lblIngresos.setText(Moneda.formatear(r.ingresos()));
+        lblGastos.setText(Moneda.formatear(r.gastos()));
+        lblBalance.setText(Moneda.formatear(r.balance()));
         lblBalance.getStyleClass().remove("negativo");
         if (r.balance().signum() < 0) {
             lblBalance.getStyleClass().add("negativo");
@@ -274,7 +304,8 @@ public class FinanzasController {
     private void cargarEnFormulario(Movimiento m) {
         seleccionado = m;
         cmbTipo.setValue(m.getTipo());
-        txtMonto.setText(m.getMonto().toPlainString());
+        montoOriginalMostrado = Moneda.paraCampo(m.getMonto());
+        txtMonto.setText(montoOriginalMostrado);
         cmbCategoria.setValue(buscarPorId(cmbCategoria.getItems(), Categoria::getId, m.getCategoria().getId()));
         dpFecha.setValue(m.getFecha());
         cmbClase.setValue(m.getClase() == null ? null
@@ -325,6 +356,7 @@ public class FinanzasController {
     @FXML
     private void nuevo() {
         seleccionado = null;
+        montoOriginalMostrado = null;
         tblMovimientos.getSelectionModel().clearSelection();
         cmbTipo.setValue(TipoMovimiento.GASTO);
         txtMonto.clear();
@@ -398,6 +430,7 @@ public class FinanzasController {
         Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION,
                 "¿Borrar este movimiento?", ButtonType.YES, ButtonType.NO);
         confirmar.setHeaderText(null);
+        Tema.aplicar(confirmar);
         if (confirmar.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
             return;
         }
@@ -464,12 +497,15 @@ public class FinanzasController {
         try {
             FXMLLoader loader = new FXMLLoader(TracklyApplication.class.getResource("respaldo.fxml"));
             Scene escena = new Scene(loader.load());
-            escena.getStylesheets().add(TracklyApplication.class.getResource("trackly.css").toExternalForm());
+            Tema.aplicar(escena);
             Stage ventana = new Stage();
             ventana.initOwner(btnVerRespaldo.getScene().getWindow());
             ventana.setTitle("Trackly - Consultar respaldo");
             ventana.setScene(escena);
             RespaldoController controlador = loader.getController();
+            Runnable alCambiarMoneda = controlador::refrescarMoneda;
+            Moneda.agregarListener(alCambiarMoneda);
+            ventana.setOnHidden(ev -> Moneda.quitarListener(alCambiarMoneda));
             ventana.show();
             controlador.iniciar(Sesion.getUsuario(), mes.atDay(1), mes.atEndOfMonth());
         } catch (IOException e) {
@@ -487,6 +523,7 @@ public class FinanzasController {
         Alert alerta = new Alert(Alert.AlertType.INFORMATION, mensaje);
         alerta.setTitle(titulo);
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         alerta.showAndWait();
     }
 
@@ -495,12 +532,17 @@ public class FinanzasController {
     }
 
     private BigDecimal leerMonto() {
+        String texto = txtMonto.getText().trim();
+        if (seleccionado != null && montoOriginalMostrado != null && texto.equals(montoOriginalMostrado)) {
+            return seleccionado.getMonto();
+        }
         try {
-            BigDecimal monto = new BigDecimal(txtMonto.getText().trim().replace(",", ""));
-            if (monto.signum() <= 0) {
+            BigDecimal visible = new BigDecimal(texto.replace(",", ""));
+            if (visible.signum() <= 0) {
                 return null;
             }
-            return monto.setScale(2, RoundingMode.HALF_UP);
+            BigDecimal enBase = Moneda.aBase(visible);
+            return Moneda.esValidoEnBase(enBase, false) ? enBase : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -539,9 +581,9 @@ public class FinanzasController {
                     Sesion.getUsuario().getPresupuestoMes(), cambio.getKey());
             BigDecimal despues = disponible.add(cambio.getValue());
             if (despues.signum() < 0) {
-                return "No te alcanza: en " + nombreMes(cambio.getKey()) + " te quedan C$ "
-                        + dinero(disponible.max(BigDecimal.ZERO)) + " y con este cambio quedarías en C$ "
-                        + dinero(despues) + ". Bajá el monto o subí el presupuesto.";
+                return "No te alcanza: en " + nombreMes(cambio.getKey()) + " te quedan "
+                        + Moneda.formatear(disponible.max(BigDecimal.ZERO)) + " y con este cambio quedarías en "
+                        + Moneda.formatear(despues) + ". Bajá el monto o subí el presupuesto.";
             }
         }
         return null;
@@ -572,6 +614,7 @@ public class FinanzasController {
     private void mostrarAviso(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.WARNING, mensaje);
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         alerta.showAndWait();
     }
 }

@@ -26,10 +26,10 @@
             </placeholder>
             <columns>
                 <TableColumn fx:id="colDia" prefWidth="90.0" text="Día" />
-                <TableColumn fx:id="colHora" prefWidth="110.0" text="Hora" />
+                <TableColumn fx:id="colHora" prefWidth="110.0" styleClass="col-num" text="Hora" />
                 <TableColumn fx:id="colMateria" prefWidth="180.0" text="Materia" />
                 <TableColumn fx:id="colAula" prefWidth="80.0" text="Aula" />
-                <TableColumn fx:id="colGastado" prefWidth="110.0" text="Gastado (C$)" />
+                <TableColumn fx:id="colGastado" prefWidth="110.0" styleClass="col-num, col-monto" text="Gastado (C$)" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -40,7 +40,7 @@
     <right>
         <VBox prefWidth="260.0" spacing="8.0">
             <BorderPane.margin><Insets left="10"/></BorderPane.margin>
-            <Label style="-fx-font-weight: bold; -fx-font-size: 14px;" text="Clase" />
+            <Label styleClass="subtitulo" text="Clase" />
 
             <Label text="Día" />
             <ComboBox fx:id="cmbDia" maxWidth="Infinity" promptText="Lunes a domingo" />
@@ -69,7 +69,7 @@
                 </Button>
             </HBox>
             <Label fx:id="lblMensaje" wrapText="true" />
-            <Label style="-fx-text-fill: gray;" wrapText="true"
+            <Label styleClass="ayuda" wrapText="true"
                    text="Lo gastado sale de los gastos de Finanzas ligados a cada clase." />
         </VBox>
     </right>

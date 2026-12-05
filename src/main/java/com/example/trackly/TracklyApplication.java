@@ -12,6 +12,7 @@ public class TracklyApplication extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
+        Tema.cargarFuentes();
         stage.setMinWidth(480);
         stage.setMinHeight(560);
         mostrar(stage, "login.fxml", "Trackly");
@@ -22,7 +23,7 @@ public class TracklyApplication extends Application {
     public static void mostrar(Stage stage, String fxml, String titulo) throws IOException {
         FXMLLoader loader = new FXMLLoader(TracklyApplication.class.getResource(fxml));
         Scene scene = new Scene(loader.load());
-        scene.getStylesheets().add(TracklyApplication.class.getResource("trackly.css").toExternalForm());
+        Tema.aplicar(scene);
         stage.setTitle(titulo);
         stage.setScene(scene);
     }

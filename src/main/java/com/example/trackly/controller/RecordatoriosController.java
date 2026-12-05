@@ -1,5 +1,7 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Moneda;
+import com.example.trackly.Tema;
 import com.example.trackly.dao.MovimientoDAO;
 import com.example.trackly.dao.RecordatorioDAO;
 import com.example.trackly.database.Sesion;
@@ -12,13 +14,11 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
 public class RecordatoriosController {
@@ -50,6 +50,8 @@ public class RecordatoriosController {
     @FXML
     private CheckBox chkPago;
     @FXML
+    private Label lblMonto;
+    @FXML
     private TextField txtMonto;
     @FXML
     private ComboBox<Categoria> cmbCategoria;
@@ -68,12 +70,15 @@ public class RecordatoriosController {
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private Recordatorio seleccionado;
+    private String montoOriginalMostrado;
+    private BigDecimal tasaDelCampo = Moneda.tasaActual();   // tasa con la que está escrito txtMonto
 
     @FXML
     private void initialize() {
         configurarTabla();
         cargarCategorias();
         configurarFormulario();
+        actualizarEtiquetasMoneda();
         cargarRecordatorios();
         nuevo();
     }
@@ -87,7 +92,7 @@ public class RecordatoriosController {
         colTitulo.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().getTitulo()));
         colMonto.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().esPago() ? c.getValue().getMonto().toPlainString() : "—"));
+                new SimpleStringProperty(c.getValue().esPago() ? Moneda.formatearNumero(c.getValue().getMonto()) : "—"));
         colCategoria.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().getCategoria() == null ? "—"
                         : c.getValue().getCategoria().getNombre()));
@@ -130,7 +135,28 @@ public class RecordatoriosController {
 
     /** Se llama al abrir la pestaña. */
     public void recargar() {
+        actualizarEtiquetasMoneda();
         cargarRecordatorios();
+    }
+
+    /** Se llama al cambiar la moneda o las tasas de cambio desde la barra superior. */
+    public void refrescarMoneda() {
+        actualizarEtiquetasMoneda();
+        String texto = txtMonto.getText() == null ? "" : txtMonto.getText().trim();
+        boolean sinEditar = seleccionado != null && seleccionado.esPago() && texto.equals(montoOriginalMostrado);
+        if (seleccionado != null && seleccionado.esPago()) {
+            montoOriginalMostrado = Moneda.paraCampo(seleccionado.getMonto());
+        }
+        // Si no lo tocó, se muestra lo guardado; si escribió algo, se convierte para no cambiar la cantidad.
+        txtMonto.setText(sinEditar ? montoOriginalMostrado : Moneda.convertirCampo(txtMonto.getText(), tasaDelCampo));
+        tasaDelCampo = Moneda.tasaActual();
+        cargarRecordatorios();
+    }
+
+    private void actualizarEtiquetasMoneda() {
+        String etiqueta = "Monto (" + Moneda.simbolo() + ")";
+        colMonto.setText(etiqueta);
+        lblMonto.setText(etiqueta);
     }
 
     private void cargarRecordatorios() {
@@ -146,9 +172,12 @@ public class RecordatoriosController {
         chkPago.setSelected(r.esPago());
         activarCamposPago(r.esPago());
         if (r.esPago()) {
-            txtMonto.setText(r.getMonto().toPlainString());
+            montoOriginalMostrado = Moneda.paraCampo(r.getMonto());
+            txtMonto.setText(montoOriginalMostrado);
             cmbCategoria.setValue(buscarCategoria(r.getCategoria().getId()));
             chkMensual.setSelected(r.isMensual());
+        } else {
+            montoOriginalMostrado = null;
         }
         actualizarBotones();
     }
@@ -175,6 +204,7 @@ public class RecordatoriosController {
     @FXML
     private void nuevo() {
         seleccionado = null;
+        montoOriginalMostrado = null;
         tblRecordatorios.getSelectionModel().clearSelection();
         txtTitulo.clear();
         dpFecha.setValue(LocalDate.now());
@@ -188,7 +218,6 @@ public class RecordatoriosController {
     private void guardar() {
         String titulo = txtTitulo.getText().trim();
         LocalDate fecha = dpFecha.getValue();
-        LocalTime hora = horaController.getHora();   // valida y marca el campo si está mal
 
         if (titulo.isEmpty()) {
             mostrarAviso("Escribí un título.");
@@ -202,7 +231,9 @@ public class RecordatoriosController {
             mostrarAviso("Elegí la fecha.");
             return;
         }
+        LocalTime hora = horaController.getHora();   // valida y marca el campo si está mal
         if (hora == null) {
+            horaController.enfocarError();
             return;   // el campo de hora ya muestra qué está mal
         }
         if (seleccionado != null && seleccionado.isHecho()) {
@@ -305,7 +336,7 @@ public class RecordatoriosController {
                 return;
             }
         }
-        String mensaje = "Se va a registrar un gasto de C$ " + seleccionado.getMonto().toPlainString()
+        String mensaje = "Se va a registrar un gasto de " + Moneda.formatear(seleccionado.getMonto())
                 + " en Finanzas.";
         if (seleccionado.isMensual()) {
             mensaje += " También se crea el recordatorio del próximo mes.";
@@ -319,6 +350,7 @@ public class RecordatoriosController {
             nuevo();
             Alert listo = new Alert(Alert.AlertType.INFORMATION, "Pago registrado. Ya aparece en Finanzas.");
             listo.setHeaderText(null);
+            Tema.aplicar(listo);
             listo.showAndWait();
         } catch (RuntimeException e) {
             mostrarAviso("No se pudo registrar el pago. No se guardó nada.");
@@ -353,12 +385,8 @@ public class RecordatoriosController {
             return null;
         }
         String nombreMes = mes.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es")));
-        return "No te alcanza: en " + nombreMes + " te quedan C$ " + dinero(disponible.max(BigDecimal.ZERO))
-                + " y con este pago quedarías en C$ " + dinero(despues) + ". Bajá el monto o subí el presupuesto.";
-    }
-
-    private static String dinero(BigDecimal monto) {
-        return monto.setScale(2, RoundingMode.HALF_UP).toPlainString();
+        return "No te alcanza: en " + nombreMes + " te quedan " + Moneda.formatear(disponible.max(BigDecimal.ZERO))
+                + " y con este pago quedarías en " + Moneda.formatear(despues) + ". Bajá el monto o subí el presupuesto.";
     }
 
     private Integer idUsuario() {
@@ -366,12 +394,18 @@ public class RecordatoriosController {
     }
 
     private BigDecimal leerMonto() {
+        String texto = txtMonto.getText().trim();
+        if (seleccionado != null && seleccionado.esPago() && montoOriginalMostrado != null
+                && texto.equals(montoOriginalMostrado)) {
+            return seleccionado.getMonto();
+        }
         try {
-            BigDecimal monto = new BigDecimal(txtMonto.getText().trim().replace(",", ""));
-            if (monto.signum() <= 0) {
+            BigDecimal visible = new BigDecimal(texto.replace(",", ""));
+            if (visible.signum() <= 0) {
                 return null;
             }
-            return monto.setScale(2, RoundingMode.HALF_UP);
+            BigDecimal enBase = Moneda.aBase(visible);
+            return Moneda.esValidoEnBase(enBase, false) ? enBase : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -389,6 +423,7 @@ public class RecordatoriosController {
     private boolean confirmar(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.YES, ButtonType.NO);
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         return alerta.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     }
 
@@ -400,6 +435,7 @@ public class RecordatoriosController {
     private void mostrarAviso(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.WARNING, mensaje);
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         alerta.showAndWait();
     }
 }

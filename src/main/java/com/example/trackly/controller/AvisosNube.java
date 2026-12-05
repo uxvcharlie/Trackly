@@ -1,5 +1,6 @@
 package com.example.trackly.controller;
 
+import com.example.trackly.Tema;
 import com.example.trackly.servicio.web.SupabaseException;
 import javafx.scene.control.Alert;
 
@@ -31,6 +32,7 @@ final class AvisosNube {
         Alert alerta = new Alert(Alert.AlertType.ERROR, texto);
         alerta.setTitle("Respaldo en la nube");
         alerta.setHeaderText(null);
+        Tema.aplicar(alerta);
         alerta.showAndWait();
     }
 }
